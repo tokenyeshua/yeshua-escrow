@@ -1,1 +1,208 @@
-# yeshua-escrow
+# 🛡️ Yeshua Escrow - Solana Program
+
+Bienvenido al repositorio oficial del **Contrato Inteligente de Preventa (Escrow) del Proyecto Yeshua**, diseñado y desarrollado bajo el framework **Anchor v0.32.1** para la blockchain de Solana.
+
+Este contrato gestiona las fases de preventa (Seed, Private y Public) de forma descentralizada y segura, recibiendo contribuciones en **USDC** o **USDT** y controlando los límites individuales y globales según los parámetros definidos en el Whitepaper de Tokenomics del Proyecto Yeshua.
+
+---
+
+## 🏗️ Arquitectura Modular del Proyecto
+
+Siguiendo las mejores prácticas de ingeniería del ecosistema Solana, el programa ha sido refactorizado y modularizado por completo. Esto separa de forma limpia el punto de entrada de la lógica de negocio, mejorando la mantenibilidad, legibilidad y facilitando futuras auditorías.
+
+A continuación se detalla la estructura del código en `programs/yeshua-escrow-program/src/`:
+
+```text
+src/
+├── lib.rs                   # Enrutador principal y declaración de módulos de Anchor
+├── errors.rs                # Definición de todos los errores personalizados (ErrorCode)
+├── state/                   # Cuentas persistidas en la blockchain (Modelos de Datos)
+│   ├── mod.rs               # Re-exportador de submódulos de estado
+│   ├── global_state.rs      # Estructura del estado maestro (GlobalState)
+│   └── stage.rs             # Parámetros y estadísticas de cada etapa de preventa (Stage)
+└── instructions/            # Lógica y validación de contextos de cuentas
+    ├── mod.rs               # Re-exportador de submódulos de instrucciones
+    ├── init_global.rs       # Inicialización del sistema, etapas y creación de bóvedas
+    ├── buy.rs               # Compra de tokens en Seed, Private y Public con USDC/USDT
+    └── admin.rs             # Funciones de control administrativo (activar/finalizar etapas)
+```
+
+### 🗺️ Diagrama de Relaciones de Componentes
+
+El flujo de ejecución y las dependencias del contrato se estructuran de la siguiente manera:
+
+```mermaid
+graph TD
+    %% Estilos de Nodos
+    classDef main fill:#3f51b5,stroke:#333,stroke-width:2px,color:#fff;
+    classDef logic fill:#00bcd4,stroke:#333,stroke-width:1px,color:#fff;
+    classDef state fill:#4caf50,stroke:#333,stroke-width:1px,color:#fff;
+    classDef err fill:#f44336,stroke:#333,stroke-width:1px,color:#fff;
+
+    subgraph Entrada
+        lib[lib.rs]:::main
+    end
+
+    subgraph Errores
+        errors[errors.rs]:::err
+    end
+
+    subgraph Estado y Cuentas
+        mod_state[state/mod.rs]:::state
+        global_state[state/global_state.rs]:::state
+        stage_state[state/stage.rs]:::state
+    end
+
+    subgraph Lógica de Negocio
+        mod_inst[instructions/mod.rs]:::logic
+        init_global[instructions/init_global.rs]:::logic
+        buy[instructions/buy.rs]:::logic
+        admin[instructions/admin.rs]:::logic
+    end
+
+    %% Relaciones
+    lib --> mod_inst
+    lib --> mod_state
+    lib --> errors
+    
+    mod_state --> global_state
+    mod_state --> stage_state
+
+    mod_inst --> init_global
+    mod_inst --> buy
+    mod_inst --> admin
+
+    %% Accesos de Datos
+    init_global -.-> global_state
+    init_global -.-> stage_state
+    
+    buy -.-> global_state
+    buy -.-> stage_state
+    buy -.-> errors
+
+    admin -.-> global_state
+    admin -.-> stage_state
+    admin -.-> errors
+```
+
+---
+
+## 💾 Desglose de Módulos
+
+### 1. `lib.rs` (Router Principal)
+Es el único punto de entrada del programa. No contiene lógica de negocio pesada, sino que expone las funciones públicas de Solana y redirige los contextos (`Context<T>`) directamente a los archivos específicos de la carpeta `instructions/`.
+
+### 2. `errors.rs` (Control de Errores)
+Define el enum `ErrorCode` con mensajes descriptivos. Esto asegura que cualquier validación fallida en el lado del cliente (o tests) lance un error legible indicando exactamente la regla de negocio que se rompió (ej. límite de compra excedido, etapa inactiva, etc.).
+
+### 3. `state/` (Persistencia en Cadena)
+*   **`global_state.rs`:** Custodia la dirección del `admin` (multisig / keypair), los mints oficiales de la red (YESHUA, USDC, USDT) y los estados globales de finalización de las etapas.
+*   **`stage.rs`:** Define la estructura `Stage` para modelar de forma genérica los parámetros de las tres rondas de preventa. Esto incluye precios, asignación de tokens, montos mínimos/máximos de compra y las direcciones de las bóvedas de USDC y USDT asociadas a esa PDA.
+
+### 4. `instructions/` (Validaciones y Transacciones)
+*   **`init_global.rs`:** Configura el estado global del sistema e inicializa en una sola transacción las 3 PDAs de las etapas (`seed_stage`, `private_stage`, `public_stage`) y crea sus respectivas cuentas asociadas de token (bóvedas) para recibir USDC y USDT.
+*   **`buy.rs`:** Contiene los manejadores de compra (`buy_seed_usdc`, `buy_seed_usdt`, `buy_private_usdc`, `buy_private_usdt`, `buy_public_usdc`, `buy_public_usdt`). Además, cuenta con la función interna `purchase_tokens` que valida:
+    1. Que la etapa solicitada esté activa y no finalizada.
+    2. Que la etapa anterior haya concluido (en el caso de Private y Public).
+    3. Límites mínimos y máximos de compra individual.
+    4. Que queden suficientes tokens en la asignación de la ronda mediante matemáticas seguras (`checked_math`).
+    5. Transfiere los fondos del inversor a la bóveda respectiva.
+*   **`admin.rs`:** Permite al administrador pausar/activar o finalizar manualmente cualquiera de las etapas para flexibilizar la transición de fases si se requiriera.
+
+---
+
+## 📈 Parámetros de Negocio por Fase (Whitepaper)
+
+La preventa de Yeshua consta de tres rondas con parámetros fijos configurados automáticamente al inicializar:
+
+| Fase | Precio Token ($YESHUA) | Asignación de Tokens | Compra Mínima | Compra Máxima |
+| :--- | :--- | :--- | :--- | :--- |
+| **Seed** | $0.002 | 44,850,000 | $1,000 USDC/T | $25,000 USDC/T |
+| **Private** | $0.004 | 104,650,000 | $250 USDC/T | $10,000 USDC/T |
+| **Public** | $0.006 | 149,500,000 | $50 USDC/T | $5,000 USDC/T |
+
+> [!NOTE]
+> Todos los precios y límites de compra se evalúan con una precisión de 6 decimales para alinearse directamente con USDC y USDT. Los tokens `$YESHUA` se manejan a 9 decimales (granularidad estándar de Solana SPL).
+
+> [!IMPORTANT]
+> El contrato valida con rigurosidad la secuencialidad de las rondas: para poder comprar en **Private** es requisito indispensable que **Seed** haya finalizado (estado `seed_finished` en True). De la misma manera, para comprar en **Public** es obligatorio que **Private** haya finalizado (`private_finished` en True).
+
+---
+
+## 🛠️ Comandos de Desarrollo y Verificación
+
+Para trabajar en este repositorio, asegúrate de tener instalados **Rust**, **Solana CLI** y **Anchor**.
+
+### 1. Clonar e Instalar Dependencias
+```bash
+cd yeshua-escrow-program
+yarn install
+```
+
+### 2. Compilar el Programa
+Para verificar la compilación y generar los tipos de TypeScript (IDL):
+```bash
+anchor build
+```
+
+### 3. Ejecutar Pruebas Automatizadas
+La suite de pruebas en Mocha/TypeScript verifica de extremo a extremo la lógica financiera y las restricciones del administrador. Para correr los tests locales:
+```bash
+anchor test
+```
+
+> [!TIP]
+> Si deseas ejecutar los tests de manera más rápida sin levantar de cero el validador de Solana (en caso de tener uno corriendo en segundo plano):
+> `anchor test --skip-local-validator`
+
+---
+
+## 📋 Exportación de Datos para Vesting (Streamflow)
+
+Para facilitar la creación masiva del vesting lineal en **Streamflow** de forma manual o programática, el programa registra de manera acumulativa los tokens comprados por cada wallet en una PDA de registro única por inversor.
+
+### Estructura de la PDA `InvestorRegistry`
+* **Semillas (Seeds):** `[b"investor-registry", wallet_del_inversor.key()]`
+* **Campos:**
+  * `investor` (Pubkey): Clave pública de la wallet del comprador.
+  * `tokens_bought` (u64): Cantidad total de tokens comprados acumulados (con 9 decimales).
+  * `bump` (u8): El factor de desvío de la PDA.
+
+### ¿Cómo hacer Fetch de todos los inversores en JavaScript / TypeScript?
+
+Puedes obtener todas las PDAs de registro creadas en la blockchain en un solo array estructurado de objetos ejecutando el siguiente fragmento en tu frontend o script de Node.js usando el SDK de Anchor:
+
+```typescript
+import * as anchor from "@coral-xyz/anchor";
+import { Program } from "@coral-xyz/anchor";
+import { YeshuaEscrowProgram } from "./target/types/yeshua_escrow_program";
+
+async function exportInvestorsForVesting(program: Program<YeshuaEscrowProgram>) {
+  // 1. Obtener todas las cuentas de tipo InvestorRegistry creadas en el contrato
+  const investorRegistries = await program.account.investorRegistry.all();
+
+  // 2. Mapear los datos a un array limpio estructurado
+  const investorsList = investorRegistries.map((item) => ({
+    wallet: item.account.investor.toBase58(),
+    tokens_raw: item.account.tokensBought.toString(), // en u64 con 9 decimales (para Streamflow CSV o API)
+    tokens_formatted: Number(item.account.tokensBought.toString()) / 1e9 // Formateado a valor decimal normal
+  }));
+
+  console.log("Listado de inversores exportable para Streamflow:");
+  console.log(JSON.stringify(investorsList, null, 2));
+
+  return investorsList;
+}
+```
+
+> [!TIP]
+> Streamflow permite la importación masiva de vestings mediante archivos **CSV**. Puedes exportar este array directamente a formato CSV con columnas `wallet` y `tokens` para cargarlo instantáneamente en la interfaz dApp de Streamflow de manera manual o automatizada.
+
+---
+
+## 🔒 Estándares de Seguridad Aplicados
+
+1. **Aislamiento mediante PDAs:** Toda bóveda de fondos es una cuenta asociada a la PDA de su respectiva etapa. Ningún fondo es custodiado en wallets personales directas de la administración durante la venta.
+2. **Checked Math:** Todas las multiplicaciones y divisiones para calcular la cantidad de tokens a comprar están protegidas con operadores checked de Rust (`checked_mul`, `checked_div`, `checked_add`), evitando desbordamientos aritméticos (*overflows* / *underflows*).
+3. **Validación de Firmas:** Las acciones administrativas requieren la firma de la clave definida en `GlobalState.admin` y son validadas en tiempo de ejecución por Anchor mediante restricciones de cuenta `#[account(constraint = ...)]`.
+4. **Validación de Mints y Propietarios:** Los inputs de tokens de los inversores pasan por estrictas validaciones para confirmar que el Mint coincide con USDC/USDT oficial y el owner coincide con el Signer de la transacción, mitigando ataques de suplantación.

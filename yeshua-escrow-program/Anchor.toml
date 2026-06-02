@@ -6,7 +6,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-yeshua_escrow_program = "yQFVPpzC6bmMpsXYqZ3vhhZ7k8HeXJqHgDpUPcKswq5"
+yeshua_escrow_program = "6aBuDygoSv1FGDpD9gNwNjF1CgYjMW6pQfMDAHPgFSvr"
 
 [registry]
 url = "https://api.apr.dev"

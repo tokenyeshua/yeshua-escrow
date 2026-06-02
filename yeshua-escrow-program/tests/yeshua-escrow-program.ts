@@ -29,6 +29,7 @@ describe("yeshua-escrow-program", () => {
   let seedStagePda: PublicKey;
   let privateStagePda: PublicKey;
   let publicStagePda: PublicKey;
+  let investorRegistryPda: PublicKey;
 
   // Vaults (ATAs)
   let seedUsdcVault: PublicKey;
@@ -97,6 +98,11 @@ describe("yeshua-escrow-program", () => {
 
     [publicStagePda] = PublicKey.findProgramAddressSync(
       [Buffer.from("stage"), Buffer.from("public")],
+      program.programId
+    );
+
+    [investorRegistryPda] = PublicKey.findProgramAddressSync(
+      [Buffer.from("investor-registry"), investor.publicKey.toBuffer()],
       program.programId
     );
 
@@ -220,6 +226,7 @@ describe("yeshua-escrow-program", () => {
         stage: seedStagePda,
         stageUsdcVault: seedUsdcVault,
         investorUsdcAta: investorUsdcAta,
+        investorRegistry: investorRegistryPda,
         usdcMint: usdcMint,
         tokenProgram: TOKEN_PROGRAM_ID,
         systemProgram: SystemProgram.programId,
@@ -242,6 +249,11 @@ describe("yeshua-escrow-program", () => {
     expect(seedStage.tokensSold.toString()).to.equal((750_000n * 1_000_000_000n).toString());
     expect(seedStage.finished).to.be.false;
 
+    // Validar PDA de registro de inversor
+    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
+    expect(investorRegistry.investor.toBase58()).to.equal(investor.publicKey.toBase58());
+    expect(investorRegistry.tokensBought.toString()).to.equal((750_000n * 1_000_000_000n).toString());
+
     // Imprimir tabla post-compra
     await printStatusTable("Compra en Seed con USDC", seedStagePda, seedUsdcVault, "USDC", 1500);
   });
@@ -258,6 +270,7 @@ describe("yeshua-escrow-program", () => {
         stage: seedStagePda,
         stageUsdtVault: seedUsdtVault,
         investorUsdtAta: investorUsdtAta,
+        investorRegistry: investorRegistryPda,
         usdtMint: usdtMint,
         tokenProgram: TOKEN_PROGRAM_ID,
         systemProgram: SystemProgram.programId,
@@ -273,6 +286,11 @@ describe("yeshua-escrow-program", () => {
 
     expect(Number(investorUsdtBalance.value.amount)).to.equal((100_000 - 2500) * 1_000_000);
     expect(Number(vaultUsdtBalance.value.amount)).to.equal(2500 * 1_000_000);
+
+    // Validar PDA de registro de inversor
+    // $750,000 (USDC) + $1,250,000 (USDT) = 2,000,000 tokens (con 9 decimales)
+    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
+    expect(investorRegistry.tokensBought.toString()).to.equal((2_000_000n * 1_000_000_000n).toString());
 
     // Imprimir tabla post-compra con USDT
     await printStatusTable("Compra en Seed con USDT", seedStagePda, seedUsdtVault, "USDT", 2500);
@@ -291,6 +309,7 @@ describe("yeshua-escrow-program", () => {
           stage: seedStagePda,
           stageUsdcVault: seedUsdcVault,
           investorUsdcAta: investorUsdcAta,
+          investorRegistry: investorRegistryPda,
           usdcMint: usdcMint,
           tokenProgram: TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
@@ -316,6 +335,7 @@ describe("yeshua-escrow-program", () => {
           stage: privateStagePda,
           stageUsdcVault: privateUsdcVault,
           investorUsdcAta: investorUsdcAta,
+          investorRegistry: investorRegistryPda,
           usdcMint: usdcMint,
           tokenProgram: TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
@@ -374,6 +394,7 @@ describe("yeshua-escrow-program", () => {
         stage: privateStagePda,
         stageUsdcVault: privateUsdcVault,
         investorUsdcAta: investorUsdcAta,
+        investorRegistry: investorRegistryPda,
         usdcMint: usdcMint,
         tokenProgram: TOKEN_PROGRAM_ID,
         systemProgram: SystemProgram.programId,
@@ -386,6 +407,11 @@ describe("yeshua-escrow-program", () => {
     const privateStage = await program.account.stage.fetch(privateStagePda);
     // $1,000 a precio de Private $0.004 = 250,000 tokens (con 9 decimales)
     expect(privateStage.tokensSold.toString()).to.equal((250_000n * 1_000_000_000n).toString());
+
+    // Validar PDA de registro de inversor
+    // $2,000,000 (de Seed) + $250,000 (de Private) = 2,250,000 tokens (con 9 decimales)
+    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
+    expect(investorRegistry.tokensBought.toString()).to.equal((2_250_000n * 1_000_000_000n).toString());
 
     // Imprimir tabla post-compra en Private
     await printStatusTable("Compra en Private con USDC", privateStagePda, privateUsdcVault, "USDC", 1000);
