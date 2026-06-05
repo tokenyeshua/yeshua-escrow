@@ -6,7 +6,7 @@ pub mod state;
 
 use instructions::*;
 
-declare_id!("6aBuDygoSv1FGDpD9gNwNjF1CgYjMW6pQfMDAHPgFSvr");
+declare_id!("FnAyTo1GPzLPZr82DV9Nc6GAHzTqTXXKgAXAVN6VGRuc");
 
 #[program]
 pub mod yeshua_escrow_program {
@@ -48,13 +48,33 @@ pub mod yeshua_escrow_program {
         instructions::buy_public_usdt(ctx, amount)
     }
 
+    /// Comprar tokens en la etapa Seed con SOL
+    pub fn buy_seed_sol(ctx: Context<BuySeedSol>, amount_lamports: u64) -> Result<()> {
+        instructions::buy_seed_sol(ctx, amount_lamports)
+    }
+
+    /// Comprar tokens en la etapa Private con SOL
+    pub fn buy_private_sol(ctx: Context<BuyPrivateSol>, amount_lamports: u64) -> Result<()> {
+        instructions::buy_private_sol(ctx, amount_lamports)
+    }
+
+    /// Comprar tokens en la etapa Public con SOL
+    pub fn buy_public_sol(ctx: Context<BuyPublicSol>, amount_lamports: u64) -> Result<()> {
+        instructions::buy_public_sol(ctx, amount_lamports)
+    }
+
     /// Función administrativa para activar manualmente una etapa
     pub fn set_stage_active(ctx: Context<SetStageActive>, active: bool) -> Result<()> {
         instructions::set_stage_active(ctx, active)
     }
 
-    /// Función administrativa para finalizar manualmente una etapa y actualizar GlobalState
-    pub fn set_stage_finished(ctx: Context<SetStageFinished>, finished: bool) -> Result<()> {
-        instructions::set_stage_finished(ctx, finished)
+    /// Función administrativa para retirar SOL de la bóveda de una etapa
+    pub fn withdraw_sol(ctx: Context<WithdrawSol>, amount: u64) -> Result<()> {
+        instructions::withdraw_sol(ctx, amount)
+    }
+
+    /// Función administrativa para retirar tokens (USDC/USDT) de la bóveda de una etapa finalizada
+    pub fn withdraw_tokens(ctx: Context<WithdrawTokens>, amount: u64) -> Result<()> {
+        instructions::withdraw_tokens(ctx, amount)
     }
 }

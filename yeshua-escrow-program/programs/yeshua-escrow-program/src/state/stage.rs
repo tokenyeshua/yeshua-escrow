@@ -20,8 +20,19 @@ pub struct Stage {
     /// --- Vault Addresses ---
     pub usdc_vault: Pubkey,
     pub usdt_vault: Pubkey,
+    pub sol_vault: Pubkey,
 }
 
 impl Stage {
-    pub const LEN: usize = 4 + 10 + 1 + 1 + 8 + 8 + 8 + 8 + 8 + 1 + 32 + 32;
+    pub const LEN: usize = 4 + 10 + 1 + 1 + 8 + 8 + 8 + 8 + 8 + 1 + 32 + 32 + 32;
+}
+
+#[account]
+pub struct SolVault {
+    pub stage: Pubkey,
+    pub bump: u8,
+}
+
+impl SolVault {
+    pub const LEN: usize = 32 + 1;
 }

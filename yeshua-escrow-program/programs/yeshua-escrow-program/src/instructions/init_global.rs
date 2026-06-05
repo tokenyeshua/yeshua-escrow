@@ -31,6 +31,7 @@ pub fn init_global(ctx: Context<InitGlobal>) -> Result<()> {
     seed_stage.bump = ctx.bumps.seed_stage;
     seed_stage.usdc_vault = ctx.accounts.seed_usdc_vault.key();
     seed_stage.usdt_vault = ctx.accounts.seed_usdt_vault.key();
+    seed_stage.sol_vault = ctx.accounts.seed_sol_vault.key();
 
     // Configuración Etapa 2: Private
     let private_stage = &mut ctx.accounts.private_stage;
@@ -45,6 +46,7 @@ pub fn init_global(ctx: Context<InitGlobal>) -> Result<()> {
     private_stage.bump = ctx.bumps.private_stage;
     private_stage.usdc_vault = ctx.accounts.private_usdc_vault.key();
     private_stage.usdt_vault = ctx.accounts.private_usdt_vault.key();
+    private_stage.sol_vault = ctx.accounts.private_sol_vault.key();
 
     // Configuración Etapa 3: Public
     let public_stage = &mut ctx.accounts.public_stage;
@@ -59,6 +61,20 @@ pub fn init_global(ctx: Context<InitGlobal>) -> Result<()> {
     public_stage.bump = ctx.bumps.public_stage;
     public_stage.usdc_vault = ctx.accounts.public_usdc_vault.key();
     public_stage.usdt_vault = ctx.accounts.public_usdt_vault.key();
+    public_stage.sol_vault = ctx.accounts.public_sol_vault.key();
+
+    // Bóvedas de SOL
+    let seed_sol_vault = &mut ctx.accounts.seed_sol_vault;
+    seed_sol_vault.stage = seed_stage.key();
+    seed_sol_vault.bump = ctx.bumps.seed_sol_vault;
+
+    let private_sol_vault = &mut ctx.accounts.private_sol_vault;
+    private_sol_vault.stage = private_stage.key();
+    private_sol_vault.bump = ctx.bumps.private_sol_vault;
+
+    let public_sol_vault = &mut ctx.accounts.public_sol_vault;
+    public_sol_vault.stage = public_stage.key();
+    public_sol_vault.bump = ctx.bumps.public_sol_vault;
 
     msg!("Inicialización global exitosa de Yeshua Escrow!");
     Ok(())
@@ -161,6 +177,34 @@ pub struct InitGlobal<'info> {
         associated_token::authority = public_stage,
     )]
     pub public_usdt_vault: Box<Account<'info, TokenAccount>>,
+
+    // Bóvedas de SOL por cada ronda
+    #[account(
+        init,
+        payer = admin,
+        space = 8 + SolVault::LEN,
+        seeds = [b"sol-vault", seed_stage.key().as_ref()],
+        bump
+    )]
+    pub seed_sol_vault: Account<'info, SolVault>,
+
+    #[account(
+        init,
+        payer = admin,
+        space = 8 + SolVault::LEN,
+        seeds = [b"sol-vault", private_stage.key().as_ref()],
+        bump
+    )]
+    pub private_sol_vault: Account<'info, SolVault>,
+
+    #[account(
+        init,
+        payer = admin,
+        space = 8 + SolVault::LEN,
+        seeds = [b"sol-vault", public_stage.key().as_ref()],
+        bump
+    )]
+    pub public_sol_vault: Account<'info, SolVault>,
 
     pub token_program: Program<'info, Token>,
     pub associated_token_program: Program<'info, AssociatedToken>,

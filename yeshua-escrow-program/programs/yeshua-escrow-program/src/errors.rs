@@ -24,4 +24,6 @@ pub enum ErrorCode {
     InvalidVault,
     #[msg("No está autorizado para realizar esta acción administrativa.")]
     Unauthorized,
+    #[msg("La etapa de preventa aún no ha finalizado.")]
+    StageNotFinished,
 }
