@@ -287,6 +287,53 @@ async function exportInvestorsForVesting(program: Program<YeshuaEscrowProgram>) 
 > [!TIP]
 > Streamflow permite la importación masiva de vestings mediante archivos **CSV**. Puedes exportar este array directamente a formato CSV con columnas `wallet` y `tokens` para cargarlo instantáneamente en la interfaz dApp de Streamflow de manera manual o automatizada.
 
+
+---
+
+## 🚀 Guía de Despliegue a Producción (Mainnet)
+
+Para desplegar de forma segura el programa de preventa en la red principal (Mainnet-Beta), es crucial seguir los siguientes pasos técnicos para evitar fallos de seguridad y vulnerabilidades:
+
+### 1. Restaurar la Seguridad del Oráculo (Pyth)
+Para el desarrollo y pruebas locales/devnet, incrementamos temporalmente la constante `MAXIMUM_AGE` en [[buy.rs](file:///home/Yeshua Contributors/Dev/work/Project Yeshua-token-project/repos/yeshua-escrow/yeshua-escrow-program/programs/yeshua-escrow-program/src/instructions/buy.rs)] a 10 años.
+*   **Acción obligatoria:** Antes de compilar para producción, abre `buy.rs` y cambia el valor de la constante de vuelta a su límite seguro (ej. 60 o 120 segundos):
+    ```rust
+    pub const MAXIMUM_AGE: u64 = 60; // 1 minuto en producción
+    ```
+    *Esto previene ataques de arbitraje por latencia u oráculos desactualizados en Mainnet.*
+
+### 2. Generar y Configurar un Nuevo Program ID
+Para cada despliegue oficial o nueva instancia:
+1.  Genera una nueva llave para el programa:
+    ```bash
+    solana-keygen new -o target/deploy/yeshua_escrow_program-keypair.json
+    ```
+2.  Obtén la dirección pública de la llave generada (este será tu nuevo Program ID):
+    ```bash
+    solana address -k target/deploy/yeshua_escrow_program-keypair.json
+    ```
+3.  Actualiza el Program ID en:
+    *   `programs/yeshua-escrow-program/src/lib.rs` en la macro `declare_id!("TU_NUEVO_PROGRAM_ID");`.
+    *   `Anchor.toml` bajo la sección del cluster correspondiente (ej. `[programs.mainnet]`).
+
+### 3. Compilar y Desplegar
+1.  Compila el contrato en modo verifiable para permitir la verificación pública del código en Solana:
+    ```bash
+    anchor build --verifiable
+    ```
+2.  Despliega el programa en la red seleccionada usando tu llave de autoridad de despliegue:
+    ```bash
+    anchor deploy --provider.cluster mainnet --program-keypair target/deploy/yeshua_escrow_program-keypair.json
+    ```
+
+### 4. Inicialización Inmediata (Protección Anti Front-running)
+*   **Acción obligatoria:** Inmediatamente después de desplegar el código on-chain, ejecuta la transacción `init_global` para inicializar el estado del contrato y vincular la dirección del Administrador oficial (Multisig).
+    *Si omites este paso inmediato, un tercero podría inicializar el contrato con su propia wallet como admin.*
+
+### 5. Configuración de Whitelists en el Transfer Hook del Token `$YESHUA`
+*   El token `$YESHUA` (Token-2022) implementa un límite máximo de posesión (Wallet Cap del 2% del supply).
+*   Aunque el Escrow no resguarda tokens `$YESHUA` (los registra en `InvestorRegistry` y se envían a Streamflow), asegúrate de agregar las direcciones del **Staking Contract** (bóvedas de staking) y de las PDAs / contratos de **Streamflow (Vesting)** en la lista blanca de exenciones del *Transfer Hook* del token `$YESHUA` para evitar que las transferencias masivas se bloqueen.
+
 ---
 
 ## 🔒 Estándares de Seguridad Aplicados
