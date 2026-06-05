@@ -6,7 +6,7 @@ pub mod state;
 
 use instructions::*;
 
-declare_id!("FnAyTo1GPzLPZr82DV9Nc6GAHzTqTXXKgAXAVN6VGRuc");
+declare_id!("A6w3PfKZX7WZR1YGX1WBEmFv3ovzLBku7aQHR8h3RrYY");
 
 #[program]
 pub mod yeshua_escrow_program {
@@ -19,48 +19,48 @@ pub mod yeshua_escrow_program {
     }
 
     /// Comprar tokens en la etapa Seed con USDC
-    pub fn buy_seed_usdc(ctx: Context<BuySeedUsdc>, amount: u64) -> Result<()> {
-        instructions::buy_seed_usdc(ctx, amount)
+    pub fn buy_seed_usdc(ctx: Context<BuySeedUsdc>, tokens_to_buy: u64) -> Result<()> {
+        instructions::buy_seed_usdc(ctx, tokens_to_buy)
     }
 
     /// Comprar tokens en la etapa Seed con USDT
-    pub fn buy_seed_usdt(ctx: Context<BuySeedUsdt>, amount: u64) -> Result<()> {
-        instructions::buy_seed_usdt(ctx, amount)
+    pub fn buy_seed_usdt(ctx: Context<BuySeedUsdt>, tokens_to_buy: u64) -> Result<()> {
+        instructions::buy_seed_usdt(ctx, tokens_to_buy)
     }
 
     /// Comprar tokens en la etapa Private con USDC
-    pub fn buy_private_usdc(ctx: Context<BuyPrivateUsdc>, amount: u64) -> Result<()> {
-        instructions::buy_private_usdc(ctx, amount)
+    pub fn buy_private_usdc(ctx: Context<BuyPrivateUsdc>, tokens_to_buy: u64) -> Result<()> {
+        instructions::buy_private_usdc(ctx, tokens_to_buy)
     }
 
     /// Comprar tokens en la etapa Private con USDT
-    pub fn buy_private_usdt(ctx: Context<BuyPrivateUsdt>, amount: u64) -> Result<()> {
-        instructions::buy_private_usdt(ctx, amount)
+    pub fn buy_private_usdt(ctx: Context<BuyPrivateUsdt>, tokens_to_buy: u64) -> Result<()> {
+        instructions::buy_private_usdt(ctx, tokens_to_buy)
     }
 
     /// Comprar tokens en la etapa Public con USDC
-    pub fn buy_public_usdc(ctx: Context<BuyPublicUsdc>, amount: u64) -> Result<()> {
-        instructions::buy_public_usdc(ctx, amount)
+    pub fn buy_public_usdc(ctx: Context<BuyPublicUsdc>, tokens_to_buy: u64) -> Result<()> {
+        instructions::buy_public_usdc(ctx, tokens_to_buy)
     }
 
     /// Comprar tokens en la etapa Public con USDT
-    pub fn buy_public_usdt(ctx: Context<BuyPublicUsdt>, amount: u64) -> Result<()> {
-        instructions::buy_public_usdt(ctx, amount)
+    pub fn buy_public_usdt(ctx: Context<BuyPublicUsdt>, tokens_to_buy: u64) -> Result<()> {
+        instructions::buy_public_usdt(ctx, tokens_to_buy)
     }
 
     /// Comprar tokens en la etapa Seed con SOL
-    pub fn buy_seed_sol(ctx: Context<BuySeedSol>, amount_lamports: u64) -> Result<()> {
-        instructions::buy_seed_sol(ctx, amount_lamports)
+    pub fn buy_seed_sol(ctx: Context<BuySeedSol>, tokens_to_buy: u64) -> Result<()> {
+        instructions::buy_seed_sol(ctx, tokens_to_buy)
     }
 
     /// Comprar tokens en la etapa Private con SOL
-    pub fn buy_private_sol(ctx: Context<BuyPrivateSol>, amount_lamports: u64) -> Result<()> {
-        instructions::buy_private_sol(ctx, amount_lamports)
+    pub fn buy_private_sol(ctx: Context<BuyPrivateSol>, tokens_to_buy: u64) -> Result<()> {
+        instructions::buy_private_sol(ctx, tokens_to_buy)
     }
 
     /// Comprar tokens en la etapa Public con SOL
-    pub fn buy_public_sol(ctx: Context<BuyPublicSol>, amount_lamports: u64) -> Result<()> {
-        instructions::buy_public_sol(ctx, amount_lamports)
+    pub fn buy_public_sol(ctx: Context<BuyPublicSol>, tokens_to_buy: u64) -> Result<()> {
+        instructions::buy_public_sol(ctx, tokens_to_buy)
     }
 
     /// Función administrativa para activar manualmente una etapa
