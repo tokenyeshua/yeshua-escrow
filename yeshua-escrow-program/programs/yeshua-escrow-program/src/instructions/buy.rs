@@ -726,17 +726,7 @@ fn purchase_tokens_sol<'info>(
     let amount_lamports = get_lamports_from_usd_value(amount_payment_usd, price.price, price.exponent)?;
 
     // 6. Validar límites de compra mínima y máxima
-    // Permitir límites de compra mínima más bajos para SOL (e.g. $100 USD para Seed, $50 USD para Private/Public)
-    // para dar soporte a montos de inversión más accesibles en SOL y pruebas en devnet.
-    let min_limit = if stage.name == "seed" {
-        100 * 1_000_000 // $100 USD
-    } else if stage.name == "private" {
-        50 * 1_000_000 // $50 USD
-    } else {
-        stage.minimum_buy_usd
-    };
-
-    require!(amount_payment_usd >= min_limit, ErrorCode::BuyAmountTooLow);
+    require!(amount_payment_usd >= stage.minimum_buy_usd, ErrorCode::BuyAmountTooLow);
     require!(
         amount_payment_usd <= stage.maximum_buy_usd,
         ErrorCode::BuyAmountTooHigh

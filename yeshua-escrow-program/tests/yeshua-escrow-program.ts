@@ -383,8 +383,10 @@ describe("yeshua-escrow-program", () => {
     const { price, exponent } = await getSolPriceFeedVal();
     const solPriceUsd = price / (10 ** Math.abs(exponent));
 
-    // Invertir 1.75 SOL
-    const amountLamports = new anchor.BN(1.75 * anchor.web3.LAMPORTS_PER_SOL);
+    // Invertir $1500 USD en SOL
+    const usdAmount = 1500;
+    const amountLamportsVal = (usdAmount / solPriceUsd) * anchor.web3.LAMPORTS_PER_SOL;
+    const amountLamports = new anchor.BN(Math.ceil(amountLamportsVal));
 
     // Transferir SOL desde el admin al inversor para evitar faucet rate limits
     const transferTx = new anchor.web3.Transaction().add(
@@ -432,7 +434,7 @@ describe("yeshua-escrow-program", () => {
     const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
     expect(Number(investorRegistry.tokensBought)).to.be.closeTo(expectedTotalTokens, expectedTotalTokens * 0.02);
 
-    await printStatusTable("Compra en Seed con SOL", seedStagePda, seedSolVault, "SOL", 1.75);
+    await printStatusTable("Compra en Seed con SOL", seedStagePda, seedSolVault, "SOL", amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL);
   });
 
   it("Falla al comprar tokens por debajo del monto mínimo permitido de la etapa", async () => {
@@ -640,8 +642,10 @@ describe("yeshua-escrow-program", () => {
 
     console.log("Precio SOL/USD: ", solPriceUsd);
 
-    // Invertir 1.75 SOL
-    const amountLamports = new anchor.BN(1.75 * anchor.web3.LAMPORTS_PER_SOL);
+    // Invertir $500 USD en SOL
+    const usdAmount = 500;
+    const amountLamportsVal = (usdAmount / solPriceUsd) * anchor.web3.LAMPORTS_PER_SOL;
+    const amountLamports = new anchor.BN(Math.ceil(amountLamportsVal));
 
     // Transferir SOL desde el admin al inversor para evitar faucet rate limits
     const transferTx = new anchor.web3.Transaction().add(
@@ -689,7 +693,7 @@ describe("yeshua-escrow-program", () => {
     const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
     expect(Number(investorRegistry.tokensBought)).to.be.closeTo(expectedTotalTokens, expectedTotalTokens * 0.02);
 
-    await printStatusTable("Compra en Private con SOL", privateStagePda, privateSolVault, "SOL", 1.5);
+    await printStatusTable("Compra en Private con SOL", privateStagePda, privateSolVault, "SOL", amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL);
   });
 
   it("Falla al comprar en la etapa Public antes de que finalice la etapa Private", async () => {
@@ -875,8 +879,10 @@ describe("yeshua-escrow-program", () => {
     const { price, exponent } = await getSolPriceFeedVal();
     const solPriceUsd = price / (10 ** Math.abs(exponent));
 
-    // Invertir 1.75 SOL
-    const amountLamports = new anchor.BN(1.75 * anchor.web3.LAMPORTS_PER_SOL);
+    // Invertir $150 USD en SOL
+    const usdAmount = 150;
+    const amountLamportsVal = (usdAmount / solPriceUsd) * anchor.web3.LAMPORTS_PER_SOL;
+    const amountLamports = new anchor.BN(Math.ceil(amountLamportsVal));
 
     // Transferir SOL desde el admin al inversor para evitar faucet rate limits
     const transferTx = new anchor.web3.Transaction().add(
@@ -924,7 +930,7 @@ describe("yeshua-escrow-program", () => {
     const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
     expect(Number(investorRegistry.tokensBought)).to.be.closeTo(expectedTotalTokens, expectedTotalTokens * 0.02);
 
-    await printStatusTable("Compra en Public con SOL", publicStagePda, publicSolVault, "SOL", 1.75);
+    await printStatusTable("Compra en Public con SOL", publicStagePda, publicSolVault, "SOL", amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL);
   });
 
   it("Comprueba el fondeo total acumulado de todas las rondas y el balance de todas sus bóvedas", async () => {

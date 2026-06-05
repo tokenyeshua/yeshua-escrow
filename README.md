@@ -120,9 +120,9 @@ La preventa de Yeshua consta de tres rondas con parámetros fijos configurados a
 
 | Fase | Precio Token ($YESHUA) | Asignación de Tokens | Compra Mínima | Compra Máxima |
 | :--- | :--- | :--- | :--- | :--- |
-| **Seed** | $0.002 | 44,850,000 | $1,000 USDC/T ($100 en SOL) | $25,000 USDC/T |
-| **Private** | $0.004 | 104,650,000 | $250 USDC/T ($50 en SOL) | $10,000 USDC/T |
-| **Public** | $0.006 | 149,500,000 | $50 USDC/T ($50 en SOL) | $5,000 USDC/T |
+| **Seed** | $0.002 | 44,850,000 | $1,000 USD | $25,000 USD |
+| **Private** | $0.004 | 104,650,000 | $250 USD | $10,000 USD |
+| **Public** | $0.006 | 149,500,000 | $50 USD | $5,000 USD |
 
 > [!NOTE]
 > Todos los precios y límites de compra se evalúan con una precisión de 6 decimales para alinearse directamente con USDC y USDT. Para compras con SOL, el contrato consulta el precio del feed en tiempo real a través de Pyth Network on-chain. Los tokens `$YESHUA` se manejan a 9 decimales (granularidad estándar de Solana SPL).
