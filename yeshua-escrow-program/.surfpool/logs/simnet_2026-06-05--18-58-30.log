@@ -1,0 +1,81 @@
+[2026-06-05--18-58-30 INFO actix_server::builder] starting 5 workers
+[2026-06-05--18-58-30 INFO actix_server::server] Tokio runtime found; starting in existing Tokio runtime
+[2026-06-05--18-58-30 INFO actix_server::server] starting service: "actix-web-service-127.0.0.1:18488", workers: 5, listening on: 127.0.0.1:18488
+[2026-06-05--18-58-30 INFO actix_web::middleware::logger] 127.0.0.1 "GET /config HTTP/1.1" 200 167 "http://127.0.0.1:18488/" "Mozilla/5.0 (X11; Linux x86_64; rv:147.0) Gecko/20100101 Firefox/147.0" 0.000584
+[2026-06-05--18-58-30 INFO parity_ws] Listening for new connections on 127.0.0.1:8900.
+[2026-06-05--18-58-34 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:56938.
+[2026-06-05--18-58-34 INFO actix_web::middleware::logger] 127.0.0.1 "GET /config HTTP/1.1" 200 167 "http://127.0.0.1:18488/" "Mozilla/5.0 (X11; Linux x86_64; rv:147.0) Gecko/20100101 Firefox/147.0" 0.000314
+[2026-06-05--18-58-34 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:56942.
+[2026-06-05--18-58-46 INFO txtx::svm::deploy_program] [Recovery Instructions] - An ephemeral authority account will be created and funded to write to the buffer account.
+[2026-06-05--18-58-46 INFO txtx::svm::deploy_program] [Recovery Instructions] - Please save the following information in case the deployment fails and the account needs to be recovered:
+[2026-06-05--18-58-46 INFO txtx::svm::deploy_program] [Recovery Instructions] - Ephemeral authority public key: AsekStwwDMyjbVENb6gb1u6Nie6Dxp1Vo4tSF8D7puDe
+[2026-06-05--18-58-46 INFO txtx::svm::deploy_program] [Recovery Instructions] - Ephemeral authority secret key: [156, 166, 103, 155, 89, 93, 14, 198, 180, 206, 25, 80, 249, 142, 142, 130, 189, 146, 133, 52, 76, 137, 204, 92, 169, 140, 97, 170, 92, 50, 245, 236, 146, 178, 231, 227, 18, 3, 218, 33, 16, 94, 1, 226, 149, 220, 142, 223, 237, 205, 89, 98, 41, 108, 36, 47, 251, 45, 38, 159, 122, 154, 175, 37]
+[2026-06-05--18-58-46 INFO txtx::svm::deploy_program] Account Created - Ephemeral authority account created and funded to write to buffer
+[2026-06-05--18-58-46 INFO txtx::svm::deploy_program] [Recovery Instructions] - Creating program buffer account at pubkey DDoa4DcTUAqp1ughG3ZxHD4e3WSDP91TAgtXL74kyk7H
+[2026-06-05--18-58-47 INFO txtx::svm::deploy_program] Account Created - Program buffer account created
+[2026-06-05--18-59-09 INFO txtx::svm::deploy_program] Buffer Ready - Writing to buffer account is complete
+[2026-06-05--18-59-10 ERROR txtx::svm::send_transaction] Failed - Failed to broadcast transaction
+[2026-06-05--18-59-10 ERROR txtx::svm::send_transaction] Failed - error: unable to send and confirm transaction (RPC response error -32002: Transaction simulation failed: Error processing Instruction 0: custom program error: 0x0: 3 log messages:
+Program 11111111111111111111111111111111 invoke [1]
+Create Account: account Address { address: A6w3PfKZX7WZR1YGX1WBEmFv3ovzLBku7aQHR8h3RrYY, base: None } already in use
+Program 11111111111111111111111111111111 failed: custom program error: 0x0; 3 log messages:
+  Program 11111111111111111111111111111111 invoke [1]
+  Create Account: account Address { address: A6w3PfKZX7WZR1YGX1WBEmFv3ovzLBku7aQHR8h3RrYY, base: None } already in use
+  Program 11111111111111111111111111111111 failed: custom program error: 0x0
+)
+[2026-06-05--19-12-17 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:58666.
+[2026-06-05--19-12-39 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:52602.
+[2026-06-05--19-12-42 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:56872.
+[2026-06-05--19-12-44 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:56882.
+[2026-06-05--19-12-47 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:56886.
+[2026-06-05--19-12-50 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:56900.
+[2026-06-05--19-12-51 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:56914.
+[2026-06-05--19-12-53 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:53986.
+[2026-06-05--19-12-55 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:53988.
+[2026-06-05--19-12-57 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:54004.
+[2026-06-05--19-12-59 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:54016.
+[2026-06-05--19-13-01 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:54028.
+[2026-06-05--19-13-02 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:43876.
+[2026-06-05--19-13-04 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:43890.
+[2026-06-05--19-13-06 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:43898.
+[2026-06-05--19-13-11 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:43902.
+[2026-06-05--19-13-12 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:49102.
+[2026-06-05--19-13-14 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:49108.
+[2026-06-05--19-13-16 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:49120.
+[2026-06-05--19-13-18 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:49128.
+[2026-06-05--19-13-19 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:49144.
+[2026-06-05--19-13-21 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:49156.
+[2026-06-05--19-13-23 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:37026.
+[2026-06-05--19-13-24 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:37030.
+[2026-06-05--19-13-26 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:37044.
+[2026-06-05--19-13-28 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:37058.
+[2026-06-05--19-13-30 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:37062.
+[2026-06-05--19-13-31 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:37066.
+[2026-06-05--19-13-33 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:59490.
+[2026-06-05--19-13-35 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:59506.
+[2026-06-05--19-13-36 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:59520.
+[2026-06-05--19-13-38 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:59528.
+[2026-06-05--19-13-40 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:59534.
+[2026-06-05--19-13-42 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:59544.
+[2026-06-05--19-13-44 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:40640.
+[2026-06-05--19-13-45 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:40650.
+[2026-06-05--19-13-47 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:40658.
+[2026-06-05--19-13-49 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:40660.
+[2026-06-05--19-13-50 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:40668.
+[2026-06-05--19-13-52 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:52072.
+[2026-06-05--19-13-54 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:52086.
+[2026-06-05--19-13-56 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:52102.
+[2026-06-05--19-13-58 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:52116.
+[2026-06-05--19-13-59 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:52124.
+[2026-06-05--19-14-01 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:52128.
+[2026-06-05--19-14-03 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:60134.
+[2026-06-05--19-14-04 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:60148.
+[2026-06-05--19-14-06 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:60162.
+[2026-06-05--19-14-08 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:60164.
+[2026-06-05--19-14-10 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:60168.
+[2026-06-05--19-14-12 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:60176.
+[2026-06-05--19-14-13 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:47380.
+[2026-06-05--19-14-15 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:47384.
+[2026-06-05--19-14-17 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:47386.
+[2026-06-05--19-14-18 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:47402.
+[2026-06-05--19-14-20 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:47414.

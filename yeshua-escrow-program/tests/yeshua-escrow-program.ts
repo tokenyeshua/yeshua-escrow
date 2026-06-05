@@ -39,7 +39,9 @@ describe("yeshua-escrow-program", () => {
   let seedStagePda: PublicKey;
   let privateStagePda: PublicKey;
   let publicStagePda: PublicKey;
-  let investorRegistryPda: PublicKey;
+  let seedInvestorRegistryPda: PublicKey;
+  let privateInvestorRegistryPda: PublicKey;
+  let publicInvestorRegistryPda: PublicKey;
 
   // Vaults (ATAs)
   let seedUsdcVault: PublicKey;
@@ -121,8 +123,18 @@ describe("yeshua-escrow-program", () => {
       program.programId
     );
 
-    [investorRegistryPda] = PublicKey.findProgramAddressSync(
-      [Buffer.from("investor-registry"), investor.publicKey.toBuffer()],
+    [seedInvestorRegistryPda] = PublicKey.findProgramAddressSync(
+      [Buffer.from("investor-registry"), seedStagePda.toBuffer(), investor.publicKey.toBuffer()],
+      program.programId
+    );
+
+    [privateInvestorRegistryPda] = PublicKey.findProgramAddressSync(
+      [Buffer.from("investor-registry"), privateStagePda.toBuffer(), investor.publicKey.toBuffer()],
+      program.programId
+    );
+
+    [publicInvestorRegistryPda] = PublicKey.findProgramAddressSync(
+      [Buffer.from("investor-registry"), publicStagePda.toBuffer(), investor.publicKey.toBuffer()],
       program.programId
     );
 
@@ -306,7 +318,7 @@ describe("yeshua-escrow-program", () => {
         stage: seedStagePda,
         stageUsdcVault: seedUsdcVault,
         investorUsdcAta: investorUsdcAta,
-        investorRegistry: investorRegistryPda,
+        investorRegistry: seedInvestorRegistryPda,
         usdcMint: usdcMint,
         tokenProgram: TOKEN_PROGRAM_ID,
         systemProgram: SystemProgram.programId,
@@ -330,8 +342,9 @@ describe("yeshua-escrow-program", () => {
     expect(seedStage.finished).to.be.false;
 
     // Validar PDA de registro de inversor
-    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
+    const investorRegistry = await program.account.investorRegistry.fetch(seedInvestorRegistryPda);
     expect(investorRegistry.investor.toBase58()).to.equal(investor.publicKey.toBase58());
+    expect(investorRegistry.stage.toBase58()).to.equal(seedStagePda.toBase58());
     expect(investorRegistry.tokensBought.toString()).to.equal((750_000n * 1_000_000_000n).toString());
 
     // Imprimir tabla post-compra
@@ -351,7 +364,7 @@ describe("yeshua-escrow-program", () => {
         stage: seedStagePda,
         stageUsdtVault: seedUsdtVault,
         investorUsdtAta: investorUsdtAta,
-        investorRegistry: investorRegistryPda,
+        investorRegistry: seedInvestorRegistryPda,
         usdtMint: usdtMint,
         tokenProgram: TOKEN_PROGRAM_ID,
         systemProgram: SystemProgram.programId,
@@ -370,7 +383,7 @@ describe("yeshua-escrow-program", () => {
 
     // Validar PDA de registro de inversor
     // $750,000 (USDC) + $1,250,000 (USDT) = 2,000,000 tokens (con 9 decimales)
-    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
+    const investorRegistry = await program.account.investorRegistry.fetch(seedInvestorRegistryPda);
     expect(investorRegistry.tokensBought.toString()).to.equal((2_000_000n * 1_000_000_000n).toString());
 
     // Imprimir tabla post-compra con USDT
@@ -416,7 +429,7 @@ describe("yeshua-escrow-program", () => {
         globalState: globalStatePda,
         stage: seedStagePda,
         solVault: seedSolVault,
-        investorRegistry: investorRegistryPda,
+        investorRegistry: seedInvestorRegistryPda,
         priceUpdate: pythPriceUpdateAccount,
         systemProgram: SystemProgram.programId,
       })
@@ -431,7 +444,7 @@ describe("yeshua-escrow-program", () => {
     // Validar tokens comprados dinámicamente
     const expectedTotalTokens = 2_000_000_000_000_000 + tokensToBuy.toNumber();
 
-    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
+    const investorRegistry = await program.account.investorRegistry.fetch(seedInvestorRegistryPda);
     expect(Number(investorRegistry.tokensBought)).to.be.closeTo(expectedTotalTokens, expectedTotalTokens * 0.02);
 
     await printStatusTable("Compra en Seed con SOL", seedStagePda, seedSolVault, "SOL", amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL);
@@ -451,7 +464,7 @@ describe("yeshua-escrow-program", () => {
           stage: seedStagePda,
           stageUsdcVault: seedUsdcVault,
           investorUsdcAta: investorUsdcAta,
-          investorRegistry: investorRegistryPda,
+          investorRegistry: seedInvestorRegistryPda,
           usdcMint: usdcMint,
           tokenProgram: TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
@@ -487,7 +500,7 @@ describe("yeshua-escrow-program", () => {
           stage: privateStagePda,
           stageUsdcVault: privateUsdcVault,
           investorUsdcAta: investorUsdcAta,
-          investorRegistry: investorRegistryPda,
+          investorRegistry: privateInvestorRegistryPda,
           usdcMint: usdcMint,
           tokenProgram: TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
@@ -518,7 +531,7 @@ describe("yeshua-escrow-program", () => {
           stage: seedStagePda,
           stageUsdcVault: seedUsdcVault,
           investorUsdcAta: investorUsdcAta,
-          investorRegistry: investorRegistryPda,
+          investorRegistry: seedInvestorRegistryPda,
           usdcMint: usdcMint,
           tokenProgram: TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
@@ -540,7 +553,7 @@ describe("yeshua-escrow-program", () => {
           stage: seedStagePda,
           stageUsdcVault: seedUsdcVault,
           investorUsdcAta: investorUsdcAta,
-          investorRegistry: investorRegistryPda,
+          investorRegistry: seedInvestorRegistryPda,
           usdcMint: usdcMint,
           tokenProgram: TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
@@ -573,7 +586,7 @@ describe("yeshua-escrow-program", () => {
         stage: privateStagePda,
         stageUsdcVault: privateUsdcVault,
         investorUsdcAta: investorUsdcAta,
-        investorRegistry: investorRegistryPda,
+        investorRegistry: privateInvestorRegistryPda,
         usdcMint: usdcMint,
         tokenProgram: TOKEN_PROGRAM_ID,
         systemProgram: SystemProgram.programId,
@@ -588,10 +601,10 @@ describe("yeshua-escrow-program", () => {
     expect(privateStage.tokensSold.toString()).to.equal((250_000n * 1_000_000_000n).toString());
 
     // Validar PDA de registro de inversor
-    // Total de Seed: 44,850,000 tokens. Total de Private: 250,000 tokens.
-    // Total acumulado: 45,100,000 tokens.
-    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
-    expect(investorRegistry.tokensBought.toString()).to.equal((45_100_000n * 1_000_000_000n).toString());
+    // Total de Private: 250,000 tokens.
+    const investorRegistry = await program.account.investorRegistry.fetch(privateInvestorRegistryPda);
+    expect(investorRegistry.stage.toBase58()).to.equal(privateStagePda.toBase58());
+    expect(investorRegistry.tokensBought.toString()).to.equal((250_000n * 1_000_000_000n).toString());
 
     // Imprimir tabla post-compra en Private
     await printStatusTable("Compra en Private con USDC", privateStagePda, privateUsdcVault, "USDC", 1000);
@@ -610,7 +623,7 @@ describe("yeshua-escrow-program", () => {
         stage: privateStagePda,
         stageUsdtVault: privateUsdtVault,
         investorUsdtAta: investorUsdtAta,
-        investorRegistry: investorRegistryPda,
+        investorRegistry: privateInvestorRegistryPda,
         usdtMint: usdtMint,
         tokenProgram: TOKEN_PROGRAM_ID,
         systemProgram: SystemProgram.programId,
@@ -627,10 +640,9 @@ describe("yeshua-escrow-program", () => {
     expect(privateStage.tokensSold.toString()).to.equal((750_000n * 1_000_000_000n).toString());
 
     // Validar PDA de registro de inversor
-    // Total anterior: 45,100,000 tokens
-    // Total nuevo: 45,100,000 + 500,000 = 45,600,000 tokens
-    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
-    expect(investorRegistry.tokensBought.toString()).to.equal((45_600_000n * 1_000_000_000n).toString());
+    // Total de Private: 750,000 tokens (250,000 USDC + 500,000 USDT)
+    const investorRegistry = await program.account.investorRegistry.fetch(privateInvestorRegistryPda);
+    expect(investorRegistry.tokensBought.toString()).to.equal((750_000n * 1_000_000_000n).toString());
 
     // Imprimir tabla post-compra con USDT en Private
     await printStatusTable("Compra en Private con USDT", privateStagePda, privateUsdtVault, "USDT", 2000);
@@ -675,7 +687,7 @@ describe("yeshua-escrow-program", () => {
         globalState: globalStatePda,
         stage: privateStagePda,
         solVault: privateSolVault,
-        investorRegistry: investorRegistryPda,
+        investorRegistry: privateInvestorRegistryPda,
         priceUpdate: pythPriceUpdateAccount,
         systemProgram: SystemProgram.programId,
       })
@@ -688,9 +700,9 @@ describe("yeshua-escrow-program", () => {
     expect(balanceAfter - balanceBefore).to.be.closeTo(amountLamports.toNumber(), amountLamports.toNumber() * 0.02);
 
     // Validar tokens comprados dinámicamente
-    const expectedTotalTokens = 45_600_000_000_000_000 + tokensToBuy.toNumber();
+    const expectedTotalTokens = 750_000_000_000_000 + tokensToBuy.toNumber();
 
-    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
+    const investorRegistry = await program.account.investorRegistry.fetch(privateInvestorRegistryPda);
     expect(Number(investorRegistry.tokensBought)).to.be.closeTo(expectedTotalTokens, expectedTotalTokens * 0.02);
 
     await printStatusTable("Compra en Private con SOL", privateStagePda, privateSolVault, "SOL", amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL);
@@ -718,7 +730,7 @@ describe("yeshua-escrow-program", () => {
           stage: publicStagePda,
           stageUsdcVault: publicUsdcVault,
           investorUsdcAta: investorUsdcAta,
-          investorRegistry: investorRegistryPda,
+          investorRegistry: publicInvestorRegistryPda,
           usdcMint: usdcMint,
           tokenProgram: TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
@@ -759,7 +771,7 @@ describe("yeshua-escrow-program", () => {
           stage: privateStagePda,
           stageUsdcVault: privateUsdcVault,
           investorUsdcAta: investorUsdcAta,
-          investorRegistry: investorRegistryPda,
+          investorRegistry: privateInvestorRegistryPda,
           usdcMint: usdcMint,
           tokenProgram: TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
@@ -781,7 +793,7 @@ describe("yeshua-escrow-program", () => {
           stage: privateStagePda,
           stageUsdcVault: privateUsdcVault,
           investorUsdcAta: investorUsdcAta,
-          investorRegistry: investorRegistryPda,
+          investorRegistry: privateInvestorRegistryPda,
           usdcMint: usdcMint,
           tokenProgram: TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
@@ -814,7 +826,7 @@ describe("yeshua-escrow-program", () => {
         stage: publicStagePda,
         stageUsdcVault: publicUsdcVault,
         investorUsdcAta: investorUsdcAta,
-        investorRegistry: investorRegistryPda,
+        investorRegistry: publicInvestorRegistryPda,
         usdcMint: usdcMint,
         tokenProgram: TOKEN_PROGRAM_ID,
         systemProgram: SystemProgram.programId,
@@ -829,9 +841,10 @@ describe("yeshua-escrow-program", () => {
     expect(publicStage.tokensSold.toString()).to.equal((250_000n * 1_000_000_000n).toString());
 
     // Validar PDA de registro de inversor
-    // Total anterior: 44,850,000 (Seed) + 104,650,000 (Private) + 250,000 (Public) = 149,750,000 tokens
-    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
-    expect(investorRegistry.tokensBought.toString()).to.equal((149_750_000n * 1_000_000_000n).toString());
+    // Total de Public: 250,000 tokens
+    const investorRegistry = await program.account.investorRegistry.fetch(publicInvestorRegistryPda);
+    expect(investorRegistry.stage.toBase58()).to.equal(publicStagePda.toBase58());
+    expect(investorRegistry.tokensBought.toString()).to.equal((250_000n * 1_000_000_000n).toString());
 
     // Imprimir tabla post-compra en Public con USDC
     await printStatusTable("Compra en Public con USDC", publicStagePda, publicUsdcVault, "USDC", 1500);
@@ -850,7 +863,7 @@ describe("yeshua-escrow-program", () => {
         stage: publicStagePda,
         stageUsdtVault: publicUsdtVault,
         investorUsdtAta: investorUsdtAta,
-        investorRegistry: investorRegistryPda,
+        investorRegistry: publicInvestorRegistryPda,
         usdtMint: usdtMint,
         tokenProgram: TOKEN_PROGRAM_ID,
         systemProgram: SystemProgram.programId,
@@ -867,9 +880,9 @@ describe("yeshua-escrow-program", () => {
     expect(publicStage.tokensSold.toString()).to.equal((750_000n * 1_000_000_000n).toString());
 
     // Validar PDA de registro de inversor
-    // Total nuevo: 149,750,000 + 500,000 = 150,250,000 tokens
-    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
-    expect(investorRegistry.tokensBought.toString()).to.equal((150_250_000n * 1_000_000_000n).toString());
+    // Total de Public: 750,000 tokens (250,000 USDC + 500,000 USDT)
+    const investorRegistry = await program.account.investorRegistry.fetch(publicInvestorRegistryPda);
+    expect(investorRegistry.tokensBought.toString()).to.equal((750_000n * 1_000_000_000n).toString());
 
     // Imprimir tabla post-compra en Public con USDT
     await printStatusTable("Compra en Public con USDT", publicStagePda, publicUsdtVault, "USDT", 3000);
@@ -912,7 +925,7 @@ describe("yeshua-escrow-program", () => {
         globalState: globalStatePda,
         stage: publicStagePda,
         solVault: publicSolVault,
-        investorRegistry: investorRegistryPda,
+        investorRegistry: publicInvestorRegistryPda,
         priceUpdate: pythPriceUpdateAccount,
         systemProgram: SystemProgram.programId,
       })
@@ -925,9 +938,9 @@ describe("yeshua-escrow-program", () => {
     expect(balanceAfter - balanceBefore).to.be.closeTo(amountLamports.toNumber(), amountLamports.toNumber() * 0.02);
 
     // Validar tokens comprados dinámicamente
-    const expectedTotalTokens = 150_250_000_000_000_000 + tokensToBuy.toNumber();
+    const expectedTotalTokens = 750_000_000_000_000 + tokensToBuy.toNumber();
 
-    const investorRegistry = await program.account.investorRegistry.fetch(investorRegistryPda);
+    const investorRegistry = await program.account.investorRegistry.fetch(publicInvestorRegistryPda);
     expect(Number(investorRegistry.tokensBought)).to.be.closeTo(expectedTotalTokens, expectedTotalTokens * 0.02);
 
     await printStatusTable("Compra en Public con SOL", publicStagePda, publicSolVault, "SOL", amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL);
@@ -1105,7 +1118,7 @@ describe("yeshua-escrow-program", () => {
           stage: publicStagePda,
           stageUsdcVault: publicUsdcVault,
           investorUsdcAta: investorUsdcAta,
-          investorRegistry: investorRegistryPda,
+          investorRegistry: publicInvestorRegistryPda,
           usdcMint: usdcMint,
           tokenProgram: TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,
@@ -1127,7 +1140,7 @@ describe("yeshua-escrow-program", () => {
           stage: publicStagePda,
           stageUsdcVault: publicUsdcVault,
           investorUsdcAta: investorUsdcAta,
-          investorRegistry: investorRegistryPda,
+          investorRegistry: publicInvestorRegistryPda,
           usdcMint: usdcMint,
           tokenProgram: TOKEN_PROGRAM_ID,
           systemProgram: SystemProgram.programId,

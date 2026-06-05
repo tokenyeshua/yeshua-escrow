@@ -171,7 +171,7 @@ El programa utiliza PDAs (Program Derived Addresses) para la persistencia del es
 | :--- | :--- | :--- |
 | **GlobalState** | `[b"global-state"]` | Estado maestro que almacena la configuración global (admin, YESHUA mint, USDC mint, USDT mint) y el estado de finalización de las rondas. |
 | **Stage** | `[b"stage", nombre_etapa.as_bytes()]` <br> *Ej: `[b"stage", b"seed"]`* | Contiene los límites, precios, tokens vendidos y direcciones de las bóvedas para una etapa específica (Seed, Private o Public). |
-| **InvestorRegistry** | `[b"investor-registry", wallet_inversor.key()]` | Registra acumulativamente los tokens `$YESHUA` comprados por una wallet específica (usado para exportar a Streamflow). |
+| **InvestorRegistry** | `[b"investor-registry", stage_pda.key(), wallet_inversor.key()]` | Registra los tokens `$YESHUA` comprados por una wallet específica en una etapa específica (usado para exportar a Streamflow). |
 | **SolVault** | `[b"sol-vault", stage_pda.key()]` | PDA que actúa como la bóveda y custodia el balance en SOL/lamports recaudado en una etapa específica. |
 
 ### 2. Mapa de Bóvedas de Tokens (Vaults)
@@ -248,13 +248,14 @@ async function verifyStageAndVaults(
 
 ## 📋 Exportación de Datos para Vesting (Streamflow)
 
-Para facilitar la creación masiva del vesting lineal en **Streamflow** de forma manual o programática, el programa registra de manera acumulativa los tokens comprados por cada wallet en una PDA de registro única por inversor.
+Para facilitar la creación masiva del vesting lineal en **Streamflow** de forma manual o programática, el programa registra los tokens comprados por cada wallet en una PDA de registro única por inversor y por ronda (etapa).
 
 ### Estructura de la PDA `InvestorRegistry`
-* **Semillas (Seeds):** `[b"investor-registry", wallet_del_inversor.key()]`
+* **Semillas (Seeds):** `[b"investor-registry", stage_pda.key(), wallet_del_inversor.key()]`
 * **Campos:**
   * `investor` (Pubkey): Clave pública de la wallet del comprador.
-  * `tokens_bought` (u64): Cantidad total de tokens comprados acumulados (con 9 decimales).
+  * `stage` (Pubkey): Dirección de la ronda en la que invirtió.
+  * `tokens_bought` (u64): Cantidad de tokens comprados en esta etapa específica (con 9 decimales).
   * `bump` (u8): El factor de desvío de la PDA.
 
 ### ¿Cómo hacer Fetch de todos los inversores en JavaScript / TypeScript?
@@ -273,6 +274,7 @@ async function exportInvestorsForVesting(program: Program<YeshuaEscrowProgram>) 
   // 2. Mapear los datos a un array limpio estructurado
   const investorsList = investorRegistries.map((item) => ({
     wallet: item.account.investor.toBase58(),
+    stage: item.account.stage.toBase58(), // Identifica a qué ronda pertenece
     tokens_raw: item.account.tokensBought.toString(), // en u64 con 9 decimales (para Streamflow CSV o API)
     tokens_formatted: Number(item.account.tokensBought.toString()) / 1e9 // Formateado a valor decimal normal
   }));
@@ -287,6 +289,17 @@ async function exportInvestorsForVesting(program: Program<YeshuaEscrowProgram>) 
 > [!TIP]
 > Streamflow permite la importación masiva de vestings mediante archivos **CSV**. Puedes exportar este array directamente a formato CSV con columnas `wallet` y `tokens` para cargarlo instantáneamente en la interfaz dApp de Streamflow de manera manual o automatizada.
 
+### 💻 Ejecución del Script de Consulta en Terminal
+
+Hemos creado un script ejecutable listo para usar que realiza esta consulta directamente desde tu terminal conectándose al validador local de Solana:
+
+* **Script:** [getInvestorRegistry.ts](./yeshua-escrow-program/scripts/getInvestorRegistry.ts)
+* **Comando de ejecución:**
+  ```bash
+  npx ts-node scripts/getInvestorRegistry.ts
+  ```
+
+Este script imprimirá una tabla estructurada por consola mostrando las direcciones de las PDAs del registro, las billeteras de los inversores, las etapas en las que invirtieron y el total de tokens correspondientes de forma clara.
 
 ---
 
@@ -295,7 +308,7 @@ async function exportInvestorsForVesting(program: Program<YeshuaEscrowProgram>) 
 Para desplegar de forma segura el programa de preventa en la red principal (Mainnet-Beta), es crucial seguir los siguientes pasos técnicos para evitar fallos de seguridad y vulnerabilidades:
 
 ### 1. Restaurar la Seguridad del Oráculo (Pyth)
-Para el desarrollo y pruebas locales/devnet, incrementamos temporalmente la constante `MAXIMUM_AGE` en [[buy.rs](file:///home/Yeshua Contributors/Dev/work/Project Yeshua-token-project/repos/yeshua-escrow/yeshua-escrow-program/programs/yeshua-escrow-program/src/instructions/buy.rs)] a 10 años.
+Para el desarrollo y pruebas locales/devnet, incrementamos temporalmente la constante `MAXIMUM_AGE` en [[buy.rs](./yeshua-escrow-program/programs/yeshua-escrow-program/src/instructions/buy.rs)] a 10 años.
 *   **Acción obligatoria:** Antes de compilar para producción, abre `buy.rs` y cambia el valor de la constante de vuelta a su límite seguro (ej. 60 o 120 segundos):
     ```rust
     pub const MAXIMUM_AGE: u64 = 60; // 1 minuto en producción

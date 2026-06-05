@@ -197,6 +197,7 @@ fn purchase_tokens<'info>(
 
     // 8. Actualizar/Inicializar el registro del inversor
     investor_registry.investor = investor.key();
+    investor_registry.stage = stage.key();
     investor_registry.bump = investor_registry_bump;
     investor_registry.tokens_bought = investor_registry
         .tokens_bought
@@ -252,7 +253,7 @@ pub struct BuySeedUsdc<'info> {
         init_if_needed,
         payer = investor,
         space = 8 + InvestorRegistry::LEN,
-        seeds = [b"investor-registry", investor.key().as_ref()],
+        seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
     pub investor_registry: Box<Account<'info, InvestorRegistry>>,
@@ -306,7 +307,7 @@ pub struct BuySeedUsdt<'info> {
         init_if_needed,
         payer = investor,
         space = 8 + InvestorRegistry::LEN,
-        seeds = [b"investor-registry", investor.key().as_ref()],
+        seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
     pub investor_registry: Box<Account<'info, InvestorRegistry>>,
@@ -361,7 +362,7 @@ pub struct BuyPrivateUsdc<'info> {
         init_if_needed,
         payer = investor,
         space = 8 + InvestorRegistry::LEN,
-        seeds = [b"investor-registry", investor.key().as_ref()],
+        seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
     pub investor_registry: Box<Account<'info, InvestorRegistry>>,
@@ -416,7 +417,7 @@ pub struct BuyPrivateUsdt<'info> {
         init_if_needed,
         payer = investor,
         space = 8 + InvestorRegistry::LEN,
-        seeds = [b"investor-registry", investor.key().as_ref()],
+        seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
     pub investor_registry: Box<Account<'info, InvestorRegistry>>,
@@ -471,7 +472,7 @@ pub struct BuyPublicUsdc<'info> {
         init_if_needed,
         payer = investor,
         space = 8 + InvestorRegistry::LEN,
-        seeds = [b"investor-registry", investor.key().as_ref()],
+        seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
     pub investor_registry: Box<Account<'info, InvestorRegistry>>,
@@ -526,7 +527,7 @@ pub struct BuyPublicUsdt<'info> {
         init_if_needed,
         payer = investor,
         space = 8 + InvestorRegistry::LEN,
-        seeds = [b"investor-registry", investor.key().as_ref()],
+        seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
     pub investor_registry: Box<Account<'info, InvestorRegistry>>,
@@ -755,6 +756,7 @@ fn purchase_tokens_sol<'info>(
 
     // 10. Actualizar/Inicializar el registro del inversor
     investor_registry.investor = investor.key();
+    investor_registry.stage = stage.key();
     investor_registry.bump = investor_registry_bump;
     investor_registry.tokens_bought = investor_registry
         .tokens_bought
@@ -804,7 +806,7 @@ pub struct BuySeedSol<'info> {
         init_if_needed,
         payer = investor,
         space = 8 + InvestorRegistry::LEN,
-        seeds = [b"investor-registry", investor.key().as_ref()],
+        seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
     pub investor_registry: Box<Account<'info, InvestorRegistry>>,
@@ -847,7 +849,7 @@ pub struct BuyPrivateSol<'info> {
         init_if_needed,
         payer = investor,
         space = 8 + InvestorRegistry::LEN,
-        seeds = [b"investor-registry", investor.key().as_ref()],
+        seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
     pub investor_registry: Box<Account<'info, InvestorRegistry>>,
@@ -890,7 +892,7 @@ pub struct BuyPublicSol<'info> {
         init_if_needed,
         payer = investor,
         space = 8 + InvestorRegistry::LEN,
-        seeds = [b"investor-registry", investor.key().as_ref()],
+        seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
     pub investor_registry: Box<Account<'info, InvestorRegistry>>,
