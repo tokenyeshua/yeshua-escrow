@@ -101,12 +101,15 @@ Define el enum `ErrorCode` con mensajes descriptivos. Esto asegura que cualquier
 
 ### 4. `instructions/` (Validaciones y Transacciones)
 *   **`init_global.rs`:** Configura el estado global del sistema e inicializa en una sola transacción las 3 PDAs de las etapas (`seed_stage`, `private_stage`, `public_stage`) y crea sus respectivas cuentas asociadas de token (bóvedas) para recibir USDC y USDT.
-*   **`buy.rs`:** Contiene los manejadores de compra (`buy_seed_usdc`, `buy_seed_usdt`, `buy_private_usdc`, `buy_private_usdt`, `buy_public_usdc`, `buy_public_usdt`). Además, cuenta con la función interna `purchase_tokens` que valida:
+*   **`buy.rs`:** Contiene los manejadores de compra con stablecoins (`buy_seed_usdc`, `buy_seed_usdt`, `buy_private_usdc`, `buy_private_usdt`, `buy_public_usdc`, `buy_public_usdt`) y con SOL (`buy_seed_sol`, `buy_private_sol`, `buy_public_sol` utilizando el oráculo de Pyth para la cotización en tiempo real).
+    
+    A diferencia de los modelos tradicionales, las funciones de compra ahora reciben como parámetro de entrada la **cantidad exacta de tokens a comprar** (`tokens_to_buy`), y es el contrato inteligente el que calcula dinámicamente el total a pagar (USDC/USDT o SOL). El proceso valida:
     1. Que la etapa solicitada esté activa y no finalizada.
     2. Que la etapa anterior haya concluido (en el caso de Private y Public).
-    3. Límites mínimos y máximos de compra individual.
-    4. Que queden suficientes tokens en la asignación de la ronda mediante matemáticas seguras (`checked_math`).
-    5. Transfiere los fondos del inversor a la bóveda respectiva.
+    3. Que queden suficientes tokens en la asignación de la ronda, limitando la compra al remanente si es necesario.
+    4. El costo total equivalente en USD con 6 decimales y que cumpla con los límites de compra mínima y máxima de la etapa.
+    5. Transfiere la cantidad correcta de stablecoins (USDC/USDT) o calcula y transfiere los lamports de SOL exactos del inversor a la bóveda.
+
 *   **`admin.rs`:** Permite al administrador pausar/activar o finalizar manualmente cualquiera de las etapas para flexibilizar la transición de fases si se requiriera.
 
 ---
@@ -117,12 +120,12 @@ La preventa de Yeshua consta de tres rondas con parámetros fijos configurados a
 
 | Fase | Precio Token ($YESHUA) | Asignación de Tokens | Compra Mínima | Compra Máxima |
 | :--- | :--- | :--- | :--- | :--- |
-| **Seed** | $0.002 | 44,850,000 | $1,000 USDC/T | $25,000 USDC/T |
-| **Private** | $0.004 | 104,650,000 | $250 USDC/T | $10,000 USDC/T |
-| **Public** | $0.006 | 149,500,000 | $50 USDC/T | $5,000 USDC/T |
+| **Seed** | $0.002 | 44,850,000 | $1,000 USDC/T ($100 en SOL) | $25,000 USDC/T |
+| **Private** | $0.004 | 104,650,000 | $250 USDC/T ($50 en SOL) | $10,000 USDC/T |
+| **Public** | $0.006 | 149,500,000 | $50 USDC/T ($50 en SOL) | $5,000 USDC/T |
 
 > [!NOTE]
-> Todos los precios y límites de compra se evalúan con una precisión de 6 decimales para alinearse directamente con USDC y USDT. Los tokens `$YESHUA` se manejan a 9 decimales (granularidad estándar de Solana SPL).
+> Todos los precios y límites de compra se evalúan con una precisión de 6 decimales para alinearse directamente con USDC y USDT. Para compras con SOL, el contrato consulta el precio del feed en tiempo real a través de Pyth Network on-chain. Los tokens `$YESHUA` se manejan a 9 decimales (granularidad estándar de Solana SPL).
 
 > [!IMPORTANT]
 > El contrato valida con rigurosidad la secuencialidad de las rondas: para poder comprar en **Private** es requisito indispensable que **Seed** haya finalizado (estado `seed_finished` en True). De la misma manera, para comprar en **Public** es obligatorio que **Private** haya finalizado (`private_finished` en True).
@@ -154,6 +157,92 @@ anchor test
 > [!TIP]
 > Si deseas ejecutar los tests de manera más rápida sin levantar de cero el validador de Solana (en caso de tener uno corriendo en segundo plano):
 > `anchor test --skip-local-validator`
+
+
+---
+
+## 🔑 Direcciones Derivadas del Programa (PDAs) y Bóvedas (Vaults)
+
+El programa utiliza PDAs (Program Derived Addresses) para la persistencia del estado en cadena de forma determinista y para la custodia descentralizada de fondos (bóvedas).
+
+### 1. Mapa de PDAs del Programa
+
+| Cuenta / Estado | Semillas (Seeds) | Propósito / Descripción |
+| :--- | :--- | :--- |
+| **GlobalState** | `[b"global-state"]` | Estado maestro que almacena la configuración global (admin, YESHUA mint, USDC mint, USDT mint) y el estado de finalización de las rondas. |
+| **Stage** | `[b"stage", nombre_etapa.as_bytes()]` <br> *Ej: `[b"stage", b"seed"]`* | Contiene los límites, precios, tokens vendidos y direcciones de las bóvedas para una etapa específica (Seed, Private o Public). |
+| **InvestorRegistry** | `[b"investor-registry", wallet_inversor.key()]` | Registra acumulativamente los tokens `$YESHUA` comprados por una wallet específica (usado para exportar a Streamflow). |
+| **SolVault** | `[b"sol-vault", stage_pda.key()]` | PDA que actúa como la bóveda y custodia el balance en SOL/lamports recaudado en una etapa específica. |
+
+### 2. Mapa de Bóvedas de Tokens (Vaults)
+
+Las bóvedas de stablecoins (USDC y USDT) de cada etapa son Cuentas de Tokens Asociadas (ATA) derivadas a partir de la PDA de la etapa (`Stage`). Esto garantiza que los fondos solo puedan transferirse mediante instrucciones firmadas por el programa.
+
+*   **USDC Vault de la Etapa:** Cuenta de token asociada de la PDA de la etapa para la mint de USDC.
+*   **USDT Vault de la Etapa:** Cuenta de token asociada de la PDA de la etapa para la mint de USDT.
+
+---
+
+### 3. Fetch y Comprobaciones en Cliente (JS/TS)
+
+A continuación se muestra un ejemplo en TypeScript utilizando el SDK de **Anchor** para derivar las PDAs, hacer fetch de las cuentas y comprobar los balances tanto de SOL como de los tokens en las bóvedas:
+
+```typescript
+import * as anchor from "@coral-xyz/anchor";
+import { Program } from "@coral-xyz/anchor";
+import { getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { YeshuaEscrowProgram } from "./target/types/yeshua_escrow_program";
+
+async function verifyStageAndVaults(
+  program: Program<YeshuaEscrowProgram>,
+  stageName: "seed" | "private" | "public",
+  usdcMint: anchor.web3.PublicKey,
+  usdtMint: anchor.web3.PublicKey
+) {
+  const connection = program.provider.connection;
+
+  // 1. Derivar PDA de la Etapa (Stage)
+  const [stagePda] = anchor.web3.PublicKey.findProgramAddressSync(
+    [Buffer.from("stage"), Buffer.from(stageName)],
+    program.programId
+  );
+
+  // 2. Hacer fetch de los datos de la Etapa
+  const stageData = await program.account.stage.fetch(stagePda);
+  console.log(`Etapa ${stageName.toUpperCase()} - Tokens Vendidos:`, stageData.tokensSold.toString());
+
+  // 3. Derivar Bóvedas de USDC y USDT (ATAs del Stage PDA)
+  const stageUsdcVault = getAssociatedTokenAddressSync(usdcMint, stagePda, true);
+  const stageUsdtVault = getAssociatedTokenAddressSync(usdtMint, stagePda, true);
+
+  // 4. Derivar Bóveda de SOL (PDA)
+  const [solVaultPda] = anchor.web3.PublicKey.findProgramAddressSync(
+    [Buffer.from("sol-vault"), stagePda.toBuffer()],
+    program.programId
+  );
+
+  // 5. Comprobar saldos de stablecoins (USDC/USDT)
+  const usdcBalanceInfo = await connection.getTokenAccountBalance(stageUsdcVault);
+  const usdtBalanceInfo = await connection.getTokenAccountBalance(stageUsdtVault);
+  console.log(`Balance USDC en Bóveda: $${Number(usdcBalanceInfo.value.amount) / 1e6}`);
+  console.log(`Balance USDT en Bóveda: $${Number(usdtBalanceInfo.value.amount) / 1e6}`);
+
+  // 6. Comprobar saldo de SOL (en lamports)
+  const solLamports = await connection.getBalance(solVaultPda);
+  const rentExemptLimit = 1176240; // Renta mínima exenta de SolVault
+  const solAcumulado = solLamports > rentExemptLimit ? (solLamports - rentExemptLimit) / anchor.web3.LAMPORTS_PER_SOL : 0;
+  console.log(`Balance SOL acumulado disponible para retirar: ${solAcumulado} SOL`);
+
+  // 7. Validar consistencia on-chain
+  if (stageData.usdcVault.toBase58() !== stageUsdcVault.toBase58() ||
+      stageData.usdtVault.toBase58() !== stageUsdtVault.toBase58() ||
+      stageData.solVault.toBase58() !== solVaultPda.toBase58()) {
+    throw new Error("⚠️ Alerta de inconsistencia: ¡Las direcciones de las bóvedas no coinciden con las registradas!");
+  }
+  
+  console.log("✅ Verificaciones completadas exitosamente.");
+}
+```
 
 ---
 
