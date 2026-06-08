@@ -143,13 +143,13 @@ yarn install
 ```
 
 ### 2. Compilar el Programa
-Para verificar la compilación y generar los tipos de TypeScript (IDL):
+Asegúrate de estar en el directorio `yeshua-escrow-program/` (donde se encuentra `Anchor.toml`). Para verificar la compilación y generar los tipos de TypeScript (IDL):
 ```bash
 anchor build
 ```
 
 ### 3. Ejecutar Pruebas Automatizadas
-La suite de pruebas en Mocha/TypeScript verifica de extremo a extremo la lógica financiera y las restricciones del administrador. Para correr los tests locales:
+Desde la carpeta `yeshua-escrow-program/`, ejecuta la suite de pruebas en Mocha/TypeScript para verificar de extremo a extremo la lógica financiera y las restricciones del administrador:
 ```bash
 anchor test
 ```
@@ -308,7 +308,7 @@ Este script imprimirá una tabla estructurada por consola mostrando las direccio
 Para desplegar de forma segura el programa de preventa en la red principal (Mainnet-Beta), es crucial seguir los siguientes pasos técnicos para evitar fallos de seguridad y vulnerabilidades:
 
 ### 1. Restaurar la Seguridad del Oráculo (Pyth)
-Para el desarrollo y pruebas locales/devnet, incrementamos temporalmente la constante `MAXIMUM_AGE` en [[buy.rs](./yeshua-escrow-program/programs/yeshua-escrow-program/src/instructions/buy.rs)] a 10 años.
+Para el desarrollo y pruebas locales/devnet, incrementamos temporalmente la constante `MAXIMUM_AGE` en [buy.rs](./yeshua-escrow-program/programs/yeshua-escrow-program/src/instructions/buy.rs) a 10 años.
 *   **Acción obligatoria:** Antes de compilar para producción, abre `buy.rs` y cambia el valor de la constante de vuelta a su límite seguro (ej. 60 o 120 segundos):
     ```rust
     pub const MAXIMUM_AGE: u64 = 60; // 1 minuto en producción
@@ -328,8 +328,14 @@ Para cada despliegue oficial o nueva instancia:
 3.  Actualiza el Program ID en:
     *   `programs/yeshua-escrow-program/src/lib.rs` en la macro `declare_id!("TU_NUEVO_PROGRAM_ID");`.
     *   `Anchor.toml` bajo la sección del cluster correspondiente (ej. `[programs.mainnet]`).
+4.  Opcionalmente, sincroniza las claves en los archivos Rust de forma automática ejecutando:
+    ```bash
+    anchor keys sync
+    ```
 
 ### 3. Compilar y Desplegar
+
+#### Opción A: Despliegue Estándar (CLI)
 1.  Compila el contrato en modo verifiable para permitir la verificación pública del código en Solana:
     ```bash
     anchor build --verifiable
@@ -337,6 +343,15 @@ Para cada despliegue oficial o nueva instancia:
 2.  Despliega el programa en la red seleccionada usando tu llave de autoridad de despliegue:
     ```bash
     anchor deploy --provider.cluster mainnet --program-keypair target/deploy/yeshua_escrow_program-keypair.json
+    ```
+
+#### Opción B: Despliegue con Surfpool (Declarativo / IaC)
+Este repositorio cuenta con soporte nativo para **Surfpool**. Si prefieres automatizar el despliegue usando runbooks:
+1.  Asegúrate de tener instalado Surfpool en tu sistema (`snap install surfpool` o `brew install txtx/taps/surfpool`).
+2.  Modifica las llaves del firmante y del pagador en `runbooks/deployment/signers.mainnet.tx`.
+3.  Ejecuta el runbook de despliegue declarativo:
+    ```bash
+    surfpool run deployment --environment mainnet
     ```
 
 ### 4. Inicialización Inmediata (Protección Anti Front-running)
