@@ -79,3 +79,9 @@ Program 11111111111111111111111111111111 failed: custom program error: 0x0; 3 lo
 [2026-06-05--19-14-17 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:47386.
 [2026-06-05--19-14-18 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:47402.
 [2026-06-05--19-14-20 INFO parity_ws::io] Accepted a new tcp connection from 127.0.0.1:47414.
+[2026-06-05--20-31-24 INFO actix_server::worker] shutting down idle worker
+[2026-06-05--20-31-24 INFO actix_server::worker] shutting down idle worker
+[2026-06-05--20-31-24 INFO actix_server::worker] shutting down idle worker
+[2026-06-05--20-31-24 INFO actix_server::worker] shutting down idle worker
+[2026-06-05--20-31-24 INFO actix_server::accept] accept thread stopped
+[2026-06-05--20-31-25 INFO actix_server::worker] shutting down idle worker

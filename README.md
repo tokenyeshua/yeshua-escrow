@@ -97,10 +97,10 @@ Define el enum `ErrorCode` con mensajes descriptivos. Esto asegura que cualquier
 
 ### 3. `state/` (Persistencia en Cadena)
 *   **`global_state.rs`:** Custodia la dirección del `admin` (multisig / keypair), los mints oficiales de la red (YESHUA, USDC, USDT) y los estados globales de finalización de las etapas.
-*   **`stage.rs`:** Define la estructura `Stage` para modelar de forma genérica los parámetros de las tres rondas de preventa. Esto incluye precios, asignación de tokens, montos mínimos/máximos de compra y las direcciones de las bóvedas de USDC y USDT asociadas a esa PDA.
+*   **`stage.rs`:** Define la estructura `Stage` para modelar de forma genérica los parámetros de las tres rondas de preventa. Esto incluye precios, asignación de tokens, montos mínimos/máximos de compra y las direcciones de las bóvedas de USDC, USDT y SOL asociadas a esa PDA.
 
 ### 4. `instructions/` (Validaciones y Transacciones)
-*   **`init_global.rs`:** Configura el estado global del sistema e inicializa en una sola transacción las 3 PDAs de las etapas (`seed_stage`, `private_stage`, `public_stage`) y crea sus respectivas cuentas asociadas de token (bóvedas) para recibir USDC y USDT.
+*   **`init_global.rs`:** Configura el estado global del sistema e inicializa en una sola transacción las 3 PDAs de las etapas (`seed_stage`, `private_stage`, `public_stage`) y crea sus respectivas cuentas asociadas de token (bóvedas) para recibir USDC, USDT y SOL.
 *   **`buy.rs`:** Contiene los manejadores de compra con stablecoins (`buy_seed_usdc`, `buy_seed_usdt`, `buy_private_usdc`, `buy_private_usdt`, `buy_public_usdc`, `buy_public_usdt`) y con SOL (`buy_seed_sol`, `buy_private_sol`, `buy_public_sol` utilizando el oráculo de Pyth para la cotización en tiempo real).
     
     A diferencia de los modelos tradicionales, las funciones de compra ahora reciben como parámetro de entrada la **cantidad exacta de tokens a comprar** (`tokens_to_buy`), y es el contrato inteligente el que calcula dinámicamente el total a pagar (USDC/USDT o SOL). El proceso valida:
@@ -110,7 +110,7 @@ Define el enum `ErrorCode` con mensajes descriptivos. Esto asegura que cualquier
     4. El costo total equivalente en USD con 6 decimales y que cumpla con los límites de compra mínima y máxima de la etapa.
     5. Transfiere la cantidad correcta de stablecoins (USDC/USDT) o calcula y transfiere los lamports de SOL exactos del inversor a la bóveda.
 
-*   **`admin.rs`:** Permite al administrador pausar/activar o finalizar manualmente cualquiera de las etapas para flexibilizar la transición de fases si se requiriera.
+*   **`admin.rs`:** Permite al administrador activar manualmente cualquiera de las etapas para flexibilizar la transición de fases si se requiriera.
 
 ---
 

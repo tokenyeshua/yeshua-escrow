@@ -149,12 +149,13 @@ fn purchase_tokens<'info>(
         .checked_sub(stage.tokens_sold)
         .ok_or(ErrorCode::MathOverflow)?;
 
-    let mut actual_tokens_to_buy = tokens_to_buy;
-    if actual_tokens_to_buy > remaining_tokens {
-        actual_tokens_to_buy = remaining_tokens;
-    }
+    let actual_tokens_to_buy = tokens_to_buy;
 
     require!(actual_tokens_to_buy > 0, ErrorCode::BuyAmountTooLow);
+    require!(
+        actual_tokens_to_buy <= remaining_tokens,
+        ErrorCode::InsufficientAllocatedTokens
+    );
 
     // 3. Calcular cantidad de USDC/USDT a pagar (con checked_math)
     // amount_payment = (actual_tokens_to_buy * stage.price_usd) / 10^9
@@ -679,7 +680,8 @@ pub fn get_lamports_from_usd_value(usd_value: u64, price: i64, exponent: i32) ->
         .checked_div(price_u128)
         .ok_or(ErrorCode::MathOverflow)?;
 
-    let amount_lamports = u64::try_from(amount_lamports_u128).map_err(|_| ErrorCode::MathOverflow)?;
+    let amount_lamports =
+        u64::try_from(amount_lamports_u128).map_err(|_| ErrorCode::MathOverflow)?;
     Ok(amount_lamports)
 }
 
@@ -724,10 +726,14 @@ fn purchase_tokens_sol<'info>(
     let price = price_update.get_price_no_older_than(&Clock::get()?, MAXIMUM_AGE, &feed_id)?;
 
     // 5. Convertir amount_payment_usd a lamports
-    let amount_lamports = get_lamports_from_usd_value(amount_payment_usd, price.price, price.exponent)?;
+    let amount_lamports =
+        get_lamports_from_usd_value(amount_payment_usd, price.price, price.exponent)?;
 
     // 6. Validar límites de compra mínima y máxima
-    require!(amount_payment_usd >= stage.minimum_buy_usd, ErrorCode::BuyAmountTooLow);
+    require!(
+        amount_payment_usd >= stage.minimum_buy_usd,
+        ErrorCode::BuyAmountTooLow
+    );
     require!(
         amount_payment_usd <= stage.maximum_buy_usd,
         ErrorCode::BuyAmountTooHigh
