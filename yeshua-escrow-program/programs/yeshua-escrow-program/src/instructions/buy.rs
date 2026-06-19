@@ -6,7 +6,7 @@ use crate::errors::ErrorCode;
 use crate::state::*;
 
 pub const FEED_ID: &str = "0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d";
-pub const MAXIMUM_AGE: u64 = 315_360_000; // 10 years for local tests
+pub const MAXIMUM_AGE: u64 = 60; // 1 minute
 
 /// Comprar tokens en la etapa Seed con USDC
 pub fn buy_seed_usdc(ctx: Context<BuySeedUsdc>, tokens_to_buy: u64) -> Result<()> {
