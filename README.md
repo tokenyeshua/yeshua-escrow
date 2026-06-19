@@ -289,6 +289,13 @@ async function exportInvestorsForVesting(program: Program<YeshuaEscrowProgram>) 
 > [!TIP]
 > Streamflow permite la importación masiva de vestings mediante archivos **CSV**. Puedes exportar este array directamente a formato CSV con columnas `wallet` y `tokens` para cargarlo instantáneamente en la interfaz dApp de Streamflow de manera manual o automatizada.
 
+### 🛡️ Mecanismo de Vesting NFT en Streamflow
+Al crearse un contrato de vesting en Streamflow (utilizando la lista de inversores exportada de la preventa):
+1. **Representación On-Chain:** Streamflow acuña automáticamente un **Vesting NFT** para cada inversor y lo deposita en su billetera.
+2. **Consulta en Tiempo Real:** El inversor puede visualizar e interactuar con su flujo de liberación de tokens directamente desde el dashboard de Streamflow.
+3. **Reclamos directos:** El poseedor del NFT reclama sus tokens desbloqueados en caliente.
+4. **Transferibilidad:** Según la configuración seleccionada al crear el vesting, el NFT puede ser transferible (permitiendo ceder el derecho a los tokens bloqueados restantes) o no transferible (vinculado permanentemente al inversor original).
+
 ### 💻 Ejecución del Script de Consulta en Terminal
 
 Hemos creado un script ejecutable listo para usar que realiza esta consulta directamente desde tu terminal conectándose al validador local de Solana:
@@ -307,13 +314,12 @@ Este script imprimirá una tabla estructurada por consola mostrando las direccio
 
 Para desplegar de forma segura el programa de preventa en la red principal (Mainnet-Beta), es crucial seguir los siguientes pasos técnicos para evitar fallos de seguridad y vulnerabilidades:
 
-### 1. Restaurar la Seguridad del Oráculo (Pyth)
-Para el desarrollo y pruebas locales/devnet, incrementamos temporalmente la constante `MAXIMUM_AGE` en [buy.rs](./yeshua-escrow-program/programs/yeshua-escrow-program/src/instructions/buy.rs) a 10 años.
-*   **Acción obligatoria:** Antes de compilar para producción, abre `buy.rs` y cambia el valor de la constante de vuelta a su límite seguro (ej. 60 o 120 segundos):
+### 1. Validar la Seguridad del Oráculo (Pyth)
+*   **Estado Actual:** En el código actual, la constante `MAXIMUM_AGE` en [buy.rs](./yeshua-escrow-program/programs/yeshua-escrow-program/src/instructions/buy.rs) ya se encuentra establecida en su límite seguro de **60 segundos** para producción:
     ```rust
     pub const MAXIMUM_AGE: u64 = 60; // 1 minuto en producción
     ```
-    *Esto previene ataques de arbitraje por latencia u oráculos desactualizados en Mainnet.*
+*   *Nota: Asegúrate de mantener este valor de 60 o 120 segundos para prevenir exploits de latencia o arbitraje de precios por oráculos desactualizados en Mainnet.*
 
 ### 2. Generar y Configurar un Nuevo Program ID
 Para cada despliegue oficial o nueva instancia:
