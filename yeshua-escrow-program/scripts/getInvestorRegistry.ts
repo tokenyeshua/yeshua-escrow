@@ -34,19 +34,25 @@ async function main() {
     const stages = await program.account.stage.all();
     const stageMap = new Map<string, string>();
     for (const stage of stages) {
-      const cleanName = stage.account.name.replace(/\u0000/g, "").trim().toLowerCase();
+      const cleanName = stage.account.name
+        .replace(/\u0000/g, "")
+        .trim()
+        .toLowerCase();
       stageMap.set(stage.publicKey.toBase58(), cleanName);
     }
 
     const registries = await program.account.investorRegistry.all();
     if (registries.length === 0) {
-      console.log("No se encontraron registros de InvestorRegistry en localnet.");
+      console.log(
+        "No se encontraron registros de InvestorRegistry en localnet."
+      );
       return;
     }
 
     const mappedList = registries.map((item) => {
       const stagePda = item.account.stage.toBase58();
-      const stageName = stageMap.get(stagePda) || `unknown-${stagePda.substring(0, 6)}`;
+      const stageName =
+        stageMap.get(stagePda) || `unknown-${stagePda.substring(0, 6)}`;
       return {
         registryPda: item.publicKey.toBase58(),
         wallet: item.account.investor.toBase58(),
@@ -56,12 +62,19 @@ async function main() {
       };
     });
 
-    console.log(`\n=================== REGISTROS DE INVERSORES (${mappedList.length}) ===================`);
+    console.log(
+      `\n=================== REGISTROS DE INVERSORES (${mappedList.length}) ===================`
+    );
     console.table(mappedList);
-    console.log("=======================================================================\n");
+    console.log(
+      "=======================================================================\n"
+    );
 
     // Agrupar registros por etapa
-    const registriesByStage = new Map<string, Array<{ wallet: string; tokens_raw: string }>>();
+    const registriesByStage = new Map<
+      string,
+      Array<{ wallet: string; tokens_raw: string }>
+    >();
     for (const item of mappedList) {
       if (!registriesByStage.has(item.stage)) {
         registriesByStage.set(item.stage, []);
@@ -80,16 +93,19 @@ async function main() {
 
     for (const [stageName, items] of registriesByStage.entries()) {
       const fileName = `${stageName}-stage-vesting-upload.csv`;
-      const csvLines = ["Amount,Wallet Address,Title,Email,Comment (ignored column)"];
+      const csvLines = [
+        "Amount,Wallet Address,Title,Email,Comment (ignored column)",
+      ];
       for (const item of items) {
         csvLines.push(`${item.tokens_raw},${item.wallet},,,`);
       }
       const fileContent = csvLines.join("\n") + "\n";
       const filePath = path.join(outputDir, fileName);
       fs.writeFileSync(filePath, fileContent, "utf8");
-      console.log(`Creado archivo CSV: scripts/csv/${fileName} con ${items.length} registros.`);
+      console.log(
+        `Creado archivo CSV: scripts/csv/${fileName} con ${items.length} registros.`
+      );
     }
-
   } catch (error) {
     console.error("Error al obtener los registros:", error);
   }

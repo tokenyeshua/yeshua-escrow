@@ -1,21 +1,28 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Program } from "@coral-xyz/anchor";
 import { YeshuaEscrowProgram } from "../target/types/yeshua_escrow_program";
-import { PublicKey, Keypair, SystemProgram, ComputeBudgetProgram } from "@solana/web3.js";
+import {
+  PublicKey,
+  Keypair,
+  SystemProgram,
+  ComputeBudgetProgram,
+} from "@solana/web3.js";
 import {
   createMint,
   getAssociatedTokenAddress,
   createAssociatedTokenAccount,
   mintTo,
   TOKEN_PROGRAM_ID,
-  ASSOCIATED_TOKEN_PROGRAM_ID
+  ASSOCIATED_TOKEN_PROGRAM_ID,
 } from "@solana/spl-token";
 import { expect } from "chai";
 import { PythSolanaReceiver } from "@pythnetwork/pyth-solana-receiver";
 
 describe("yeshua-escrow-program", () => {
   // Configurar el provider con RPC personalizado si está definido en el entorno
-  const rpcUrl = process.env.CUSTOM_RPC || anchor.AnchorProvider.env().connection.rpcEndpoint;
+  const rpcUrl =
+    process.env.CUSTOM_RPC ||
+    anchor.AnchorProvider.env().connection.rpcEndpoint;
 
   console.log("RPC URL", rpcUrl);
 
@@ -27,7 +34,8 @@ describe("yeshua-escrow-program", () => {
   );
   anchor.setProvider(provider);
 
-  const program = anchor.workspace.YeshuaEscrowProgram as Program<YeshuaEscrowProgram>;
+  const program = anchor.workspace
+    .YeshuaEscrowProgram as Program<YeshuaEscrowProgram>;
   const admin = (provider.wallet as anchor.Wallet).payer;
 
   let yeshuaMint: PublicKey;
@@ -62,8 +70,11 @@ describe("yeshua-escrow-program", () => {
   let investorUsdtAta: PublicKey;
 
   // Pyth Network SOL/USD Price Feed
-  const SOL_PRICE_FEED_ID = "0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d";
-  const pythPriceUpdateAccount = new PublicKey("7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE");
+  const SOL_PRICE_FEED_ID =
+    "0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d";
+  const pythPriceUpdateAccount = new PublicKey(
+    "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE"
+  );
   let pythSolanaReceiver: PythSolanaReceiver;
 
   before(async () => {
@@ -124,17 +135,29 @@ describe("yeshua-escrow-program", () => {
     );
 
     [seedInvestorRegistryPda] = PublicKey.findProgramAddressSync(
-      [Buffer.from("investor-registry"), seedStagePda.toBuffer(), investor.publicKey.toBuffer()],
+      [
+        Buffer.from("investor-registry"),
+        seedStagePda.toBuffer(),
+        investor.publicKey.toBuffer(),
+      ],
       program.programId
     );
 
     [privateInvestorRegistryPda] = PublicKey.findProgramAddressSync(
-      [Buffer.from("investor-registry"), privateStagePda.toBuffer(), investor.publicKey.toBuffer()],
+      [
+        Buffer.from("investor-registry"),
+        privateStagePda.toBuffer(),
+        investor.publicKey.toBuffer(),
+      ],
       program.programId
     );
 
     [publicInvestorRegistryPda] = PublicKey.findProgramAddressSync(
-      [Buffer.from("investor-registry"), publicStagePda.toBuffer(), investor.publicKey.toBuffer()],
+      [
+        Buffer.from("investor-registry"),
+        publicStagePda.toBuffer(),
+        investor.publicKey.toBuffer(),
+      ],
       program.programId
     );
 
@@ -154,14 +177,38 @@ describe("yeshua-escrow-program", () => {
     );
 
     // 3. Derivar las direcciones de las bóvedas USDC y USDT de cada etapa (ATAs de la Stage PDA)
-    seedUsdcVault = await getAssociatedTokenAddress(usdcMint, seedStagePda, true);
-    seedUsdtVault = await getAssociatedTokenAddress(usdtMint, seedStagePda, true);
+    seedUsdcVault = await getAssociatedTokenAddress(
+      usdcMint,
+      seedStagePda,
+      true
+    );
+    seedUsdtVault = await getAssociatedTokenAddress(
+      usdtMint,
+      seedStagePda,
+      true
+    );
 
-    privateUsdcVault = await getAssociatedTokenAddress(usdcMint, privateStagePda, true);
-    privateUsdtVault = await getAssociatedTokenAddress(usdtMint, privateStagePda, true);
+    privateUsdcVault = await getAssociatedTokenAddress(
+      usdcMint,
+      privateStagePda,
+      true
+    );
+    privateUsdtVault = await getAssociatedTokenAddress(
+      usdtMint,
+      privateStagePda,
+      true
+    );
 
-    publicUsdcVault = await getAssociatedTokenAddress(usdcMint, publicStagePda, true);
-    publicUsdtVault = await getAssociatedTokenAddress(usdtMint, publicStagePda, true);
+    publicUsdcVault = await getAssociatedTokenAddress(
+      usdcMint,
+      publicStagePda,
+      true
+    );
+    publicUsdtVault = await getAssociatedTokenAddress(
+      usdtMint,
+      publicStagePda,
+      true
+    );
 
     // 4. Crear las ATAs del inversor de prueba y acuñarle fondos iniciales
     investorUsdcAta = await createAssociatedTokenAccount(
@@ -179,8 +226,22 @@ describe("yeshua-escrow-program", () => {
     );
 
     // Acuñar $100,000 USDC e USDT al inversor (6 decimales)
-    await mintTo(provider.connection, admin, usdcMint, investorUsdcAta, admin, 100_000 * 1_000_000);
-    await mintTo(provider.connection, admin, usdtMint, investorUsdtAta, admin, 100_000 * 1_000_000);
+    await mintTo(
+      provider.connection,
+      admin,
+      usdcMint,
+      investorUsdcAta,
+      admin,
+      100_000 * 1_000_000
+    );
+    await mintTo(
+      provider.connection,
+      admin,
+      usdtMint,
+      investorUsdtAta,
+      admin,
+      100_000 * 1_000_000
+    );
 
     pythSolanaReceiver = new PythSolanaReceiver({
       connection: provider.connection,
@@ -189,7 +250,13 @@ describe("yeshua-escrow-program", () => {
   });
 
   // Helper para imprimir la tabla de estado detallada paso a paso
-  async function printStatusTable(title: string, stagePda: PublicKey, activeVault: PublicKey, tokenName: string, lastTransferAmount: number = 0) {
+  async function printStatusTable(
+    title: string,
+    stagePda: PublicKey,
+    activeVault: PublicKey,
+    tokenName: string,
+    lastTransferAmount: number = 0
+  ) {
     const globalState = await program.account.globalState.fetch(globalStatePda);
     const stage = await program.account.stage.fetch(stagePda);
 
@@ -200,45 +267,76 @@ describe("yeshua-escrow-program", () => {
       try {
         const bal = await provider.connection.getBalance(investor.publicKey);
         investorBalance = bal / anchor.web3.LAMPORTS_PER_SOL;
-      } catch { }
+      } catch {}
 
       try {
         const bal = await provider.connection.getBalance(activeVault);
         vaultBalance = bal / anchor.web3.LAMPORTS_PER_SOL;
-      } catch { }
+      } catch {}
     } else {
       try {
         const ata = tokenName === "USDC" ? investorUsdcAta : investorUsdtAta;
         const res = await provider.connection.getTokenAccountBalance(ata);
         investorBalance = Number(res.value.amount) / 1_000_000;
-      } catch { }
+      } catch {}
 
       try {
-        const res = await provider.connection.getTokenAccountBalance(activeVault);
+        const res = await provider.connection.getTokenAccountBalance(
+          activeVault
+        );
         vaultBalance = Number(res.value.amount) / 1_000_000;
-      } catch { }
+      } catch {}
     }
 
-    const transferStr = lastTransferAmount > 0
-      ? `-${lastTransferAmount.toLocaleString()} ${tokenName} (Inversor) ➔ +${lastTransferAmount.toLocaleString()} ${tokenName} (Bóveda)`
-      : "Ninguna";
+    const transferStr =
+      lastTransferAmount > 0
+        ? `-${lastTransferAmount.toLocaleString()} ${tokenName} (Inversor) ➔ +${lastTransferAmount.toLocaleString()} ${tokenName} (Bóveda)`
+        : "Ninguna";
 
-    const invBalStr = tokenName === "SOL" ? `${investorBalance.toLocaleString()} SOL` : `$${investorBalance.toLocaleString()}`;
-    const vaultBalStr = tokenName === "SOL" ? `${vaultBalance.toLocaleString()} SOL` : `$${vaultBalance.toLocaleString()}`;
+    const invBalStr =
+      tokenName === "SOL"
+        ? `${investorBalance.toLocaleString()} SOL`
+        : `$${investorBalance.toLocaleString()}`;
+    const vaultBalStr =
+      tokenName === "SOL"
+        ? `${vaultBalance.toLocaleString()} SOL`
+        : `$${vaultBalance.toLocaleString()}`;
 
-    console.log(`\n=================== ESTADO POST-TX: ${title.toUpperCase()} ===================`);
+    console.log(
+      `\n=================== ESTADO POST-TX: ${title.toUpperCase()} ===================`
+    );
     console.table([
-      { "Parámetro": "Global: Seed Finalizada?", "Valor": globalState.seedFinished ? "SÍ ✅" : "NO ❌" },
-      { "Parámetro": "Global: Private Finalizada?", "Valor": globalState.privateFinished ? "SÍ ✅" : "NO ❌" },
-      { "Parámetro": "Global: Public Finalizada?", "Valor": globalState.publicFinished ? "SÍ ✅" : "NO ❌" },
-      { "Parámetro": `Etapa (${stage.name.toUpperCase()}): Activa?`, "Valor": stage.active ? "SÍ ✅" : "NO ❌" },
-      { "Parámetro": `Etapa (${stage.name.toUpperCase()}): Finalizada?`, "Valor": stage.finished ? "SÍ ✅" : "NO ❌" },
-      { "Parámetro": `Etapa (${stage.name.toUpperCase()}): Tokens Vendidos`, "Valor": (Number(stage.tokensSold) / 1e9).toLocaleString() + " YESHUA" },
-      { "Parámetro": `Transferencia Realizada`, "Valor": transferStr },
-      { "Parámetro": `Saldo Wallet Inversor (${tokenName})`, "Valor": invBalStr },
-      { "Parámetro": `Saldo Bóveda Etapa (${tokenName})`, "Valor": vaultBalStr }
+      {
+        Parámetro: "Global: Seed Finalizada?",
+        Valor: globalState.seedFinished ? "SÍ ✅" : "NO ❌",
+      },
+      {
+        Parámetro: "Global: Private Finalizada?",
+        Valor: globalState.privateFinished ? "SÍ ✅" : "NO ❌",
+      },
+      {
+        Parámetro: "Global: Public Finalizada?",
+        Valor: globalState.publicFinished ? "SÍ ✅" : "NO ❌",
+      },
+      {
+        Parámetro: `Etapa (${stage.name.toUpperCase()}): Activa?`,
+        Valor: stage.active ? "SÍ ✅" : "NO ❌",
+      },
+      {
+        Parámetro: `Etapa (${stage.name.toUpperCase()}): Finalizada?`,
+        Valor: stage.finished ? "SÍ ✅" : "NO ❌",
+      },
+      {
+        Parámetro: `Etapa (${stage.name.toUpperCase()}): Tokens Vendidos`,
+        Valor: (Number(stage.tokensSold) / 1e9).toLocaleString() + " YESHUA",
+      },
+      { Parámetro: `Transferencia Realizada`, Valor: transferStr },
+      { Parámetro: `Saldo Wallet Inversor (${tokenName})`, Valor: invBalStr },
+      { Parámetro: `Saldo Bóveda Etapa (${tokenName})`, Valor: vaultBalStr },
     ]);
-    console.log("========================================================================================\n");
+    console.log(
+      "========================================================================================\n"
+    );
   }
 
   async function getSolPriceFeedVal() {
@@ -285,7 +383,7 @@ describe("yeshua-escrow-program", () => {
         systemProgram: SystemProgram.programId,
       })
       .preInstructions([
-        ComputeBudgetProgram.setComputeUnitLimit({ units: 800000 })
+        ComputeBudgetProgram.setComputeUnitLimit({ units: 800000 }),
       ])
       .rpc();
 
@@ -302,7 +400,13 @@ describe("yeshua-escrow-program", () => {
     expect(globalState.publicFinished).to.be.false;
 
     // Imprimir tabla inicial
-    await printStatusTable("Inicialización Global", seedStagePda, seedUsdcVault, "USDC", 0);
+    await printStatusTable(
+      "Inicialización Global",
+      seedStagePda,
+      seedUsdcVault,
+      "USDC",
+      0
+    );
   });
 
   it("Permite comprar tokens en la etapa Seed con USDC de forma exitosa", async () => {
@@ -329,26 +433,45 @@ describe("yeshua-escrow-program", () => {
     console.log("Firma de la transacción buySeedUsdc:", tx);
 
     // Validar saldos
-    const investorUsdcBalance = await provider.connection.getTokenAccountBalance(investorUsdcAta);
-    const vaultUsdcBalance = await provider.connection.getTokenAccountBalance(seedUsdcVault);
+    const investorUsdcBalance =
+      await provider.connection.getTokenAccountBalance(investorUsdcAta);
+    const vaultUsdcBalance = await provider.connection.getTokenAccountBalance(
+      seedUsdcVault
+    );
 
-    expect(Number(investorUsdcBalance.value.amount)).to.equal((100_000 - 1500) * 1_000_000);
+    expect(Number(investorUsdcBalance.value.amount)).to.equal(
+      (100_000 - 1500) * 1_000_000
+    );
     expect(Number(vaultUsdcBalance.value.amount)).to.equal(1500 * 1_000_000);
 
     // Validar estadísticas de tokens vendidos en la etapa Seed
     // $1,500 USDC a $0.002 por token = 750,000 tokens (con 9 decimales)
     const seedStage = await program.account.stage.fetch(seedStagePda);
-    expect(seedStage.tokensSold.toString()).to.equal((750_000n * 1_000_000_000n).toString());
+    expect(seedStage.tokensSold.toString()).to.equal(
+      (750_000n * 1_000_000_000n).toString()
+    );
     expect(seedStage.finished).to.be.false;
 
     // Validar PDA de registro de inversor
-    const investorRegistry = await program.account.investorRegistry.fetch(seedInvestorRegistryPda);
-    expect(investorRegistry.investor.toBase58()).to.equal(investor.publicKey.toBase58());
+    const investorRegistry = await program.account.investorRegistry.fetch(
+      seedInvestorRegistryPda
+    );
+    expect(investorRegistry.investor.toBase58()).to.equal(
+      investor.publicKey.toBase58()
+    );
     expect(investorRegistry.stage.toBase58()).to.equal(seedStagePda.toBase58());
-    expect(investorRegistry.tokensBought.toString()).to.equal((750_000n * 1_000_000_000n).toString());
+    expect(investorRegistry.tokensBought.toString()).to.equal(
+      (750_000n * 1_000_000_000n).toString()
+    );
 
     // Imprimir tabla post-compra
-    await printStatusTable("Compra en Seed con USDC", seedStagePda, seedUsdcVault, "USDC", 1500);
+    await printStatusTable(
+      "Compra en Seed con USDC",
+      seedStagePda,
+      seedUsdcVault,
+      "USDC",
+      1500
+    );
   });
 
   it("Permite comprar tokens en la etapa Seed con USDT de forma exitosa", async () => {
@@ -375,30 +498,46 @@ describe("yeshua-escrow-program", () => {
     console.log("Firma de la transacción buySeedUsdt:", tx);
 
     // Validar saldos
-    const investorUsdtBalance = await provider.connection.getTokenAccountBalance(investorUsdtAta);
-    const vaultUsdtBalance = await provider.connection.getTokenAccountBalance(seedUsdtVault);
+    const investorUsdtBalance =
+      await provider.connection.getTokenAccountBalance(investorUsdtAta);
+    const vaultUsdtBalance = await provider.connection.getTokenAccountBalance(
+      seedUsdtVault
+    );
 
-    expect(Number(investorUsdtBalance.value.amount)).to.equal((100_000 - 2500) * 1_000_000);
+    expect(Number(investorUsdtBalance.value.amount)).to.equal(
+      (100_000 - 2500) * 1_000_000
+    );
     expect(Number(vaultUsdtBalance.value.amount)).to.equal(2500 * 1_000_000);
 
     // Validar PDA de registro de inversor
     // $750,000 (USDC) + $1,250,000 (USDT) = 2,000,000 tokens (con 9 decimales)
-    const investorRegistry = await program.account.investorRegistry.fetch(seedInvestorRegistryPda);
-    expect(investorRegistry.tokensBought.toString()).to.equal((2_000_000n * 1_000_000_000n).toString());
+    const investorRegistry = await program.account.investorRegistry.fetch(
+      seedInvestorRegistryPda
+    );
+    expect(investorRegistry.tokensBought.toString()).to.equal(
+      (2_000_000n * 1_000_000_000n).toString()
+    );
 
     // Imprimir tabla post-compra con USDT
-    await printStatusTable("Compra en Seed con USDT", seedStagePda, seedUsdtVault, "USDT", 2500);
+    await printStatusTable(
+      "Compra en Seed con USDT",
+      seedStagePda,
+      seedUsdtVault,
+      "USDT",
+      2500
+    );
   });
 
   it("Permite comprar tokens en la etapa Seed con SOL de forma exitosa", async () => {
     // Billetera necesita SOL suficiente para la compra de $1500
     // Obtenemos precio de SOL
     const { price, exponent } = await getSolPriceFeedVal();
-    const solPriceUsd = price / (10 ** Math.abs(exponent));
+    const solPriceUsd = price / 10 ** Math.abs(exponent);
 
     // Invertir $1500 USD en SOL
     const usdAmount = 1500;
-    const amountLamportsVal = (usdAmount / solPriceUsd) * anchor.web3.LAMPORTS_PER_SOL;
+    const amountLamportsVal =
+      (usdAmount / solPriceUsd) * anchor.web3.LAMPORTS_PER_SOL;
     const amountLamports = new anchor.BN(Math.ceil(amountLamportsVal));
 
     // Transferir SOL desde el admin al inversor para evitar faucet rate limits
@@ -406,7 +545,8 @@ describe("yeshua-escrow-program", () => {
       SystemProgram.transfer({
         fromPubkey: admin.publicKey,
         toPubkey: investor.publicKey,
-        lamports: amountLamports.toNumber() + 0.05 * anchor.web3.LAMPORTS_PER_SOL,
+        lamports:
+          amountLamports.toNumber() + 0.05 * anchor.web3.LAMPORTS_PER_SOL,
       })
     );
     await provider.sendAndConfirm(transferTx, [admin]);
@@ -414,11 +554,16 @@ describe("yeshua-escrow-program", () => {
     // Calcular tokens a comprar basándonos en 1.75 SOL
     const power = 3 - exponent;
     const divisor = 10 ** power;
-    const amountPaymentUsd = amountLamports.mul(new anchor.BN(price)).div(new anchor.BN(divisor)).toNumber();
+    const amountPaymentUsd = amountLamports
+      .mul(new anchor.BN(price))
+      .div(new anchor.BN(divisor))
+      .toNumber();
 
     const seedStage = await program.account.stage.fetch(seedStagePda);
     const priceUsd = seedStage.priceUsd.toNumber();
-    const tokensToBuy = new anchor.BN(Math.floor((amountPaymentUsd * 1e9) / priceUsd));
+    const tokensToBuy = new anchor.BN(
+      Math.floor((amountPaymentUsd * 1e9) / priceUsd)
+    );
 
     const balanceBefore = await provider.connection.getBalance(seedSolVault);
 
@@ -439,15 +584,29 @@ describe("yeshua-escrow-program", () => {
     console.log("Firma de la transacción buySeedSol:", tx);
 
     const balanceAfter = await provider.connection.getBalance(seedSolVault);
-    expect(balanceAfter - balanceBefore).to.be.closeTo(amountLamports.toNumber(), amountLamports.toNumber() * 0.02);
+    expect(balanceAfter - balanceBefore).to.be.closeTo(
+      amountLamports.toNumber(),
+      amountLamports.toNumber() * 0.02
+    );
 
     // Validar tokens comprados dinámicamente
     const expectedTotalTokens = 2_000_000_000_000_000 + tokensToBuy.toNumber();
 
-    const investorRegistry = await program.account.investorRegistry.fetch(seedInvestorRegistryPda);
-    expect(Number(investorRegistry.tokensBought)).to.be.closeTo(expectedTotalTokens, expectedTotalTokens * 0.02);
+    const investorRegistry = await program.account.investorRegistry.fetch(
+      seedInvestorRegistryPda
+    );
+    expect(Number(investorRegistry.tokensBought)).to.be.closeTo(
+      expectedTotalTokens,
+      expectedTotalTokens * 0.02
+    );
 
-    await printStatusTable("Compra en Seed con SOL", seedStagePda, seedSolVault, "SOL", amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL);
+    await printStatusTable(
+      "Compra en Seed con SOL",
+      seedStagePda,
+      seedSolVault,
+      "SOL",
+      amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL
+    );
   });
 
   it("Falla al comprar tokens por debajo del monto mínimo permitido de la etapa", async () => {
@@ -472,9 +631,13 @@ describe("yeshua-escrow-program", () => {
         .signers([investor])
         .rpc();
 
-      expect.fail("Debería haber fallado debido a que el monto de compra es menor que el mínimo permitido.");
+      expect.fail(
+        "Debería haber fallado debido a que el monto de compra es menor que el mínimo permitido."
+      );
     } catch (err: any) {
-      expect(err.message).to.contain("El monto de compra es menor que el mínimo permitido.");
+      expect(err.message).to.contain(
+        "El monto de compra es menor que el mínimo permitido."
+      );
     }
   });
 
@@ -508,16 +671,22 @@ describe("yeshua-escrow-program", () => {
         .signers([investor])
         .rpc();
 
-      expect.fail("Debería haber fallado porque la etapa Seed no ha finalizado.");
+      expect.fail(
+        "Debería haber fallado porque la etapa Seed no ha finalizado."
+      );
     } catch (err: any) {
-      expect(err.message).to.contain("La etapa de preventa anterior no ha finalizado.");
+      expect(err.message).to.contain(
+        "La etapa de preventa anterior no ha finalizado."
+      );
     }
   });
 
   it("Vende por completo la etapa Seed para marcarla como finalizada", async () => {
     // Calculamos dinámicamente los tokens restantes
     const seedStageBefore = await program.account.stage.fetch(seedStagePda);
-    const remainingTokens = seedStageBefore.allocatedTokens.sub(seedStageBefore.tokensSold);
+    const remainingTokens = seedStageBefore.allocatedTokens.sub(
+      seedStageBefore.tokensSold
+    );
 
     // Hacemos compras de a 5,000,000 tokens (equivalente a $10,000 USD) y el residuo final
     const blockTokens = new anchor.BN(5_000_000).mul(new anchor.BN(1e9));
@@ -539,7 +708,7 @@ describe("yeshua-escrow-program", () => {
         .signers([investor])
         .rpc();
       totalTokensBought = totalTokensBought.add(blockTokens);
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise((resolve) => setTimeout(resolve, 1500));
     }
 
     // Comprar el residuo restante
@@ -569,8 +738,17 @@ describe("yeshua-escrow-program", () => {
     expect(seedStage.finished).to.be.true;
 
     // Imprimir tabla después de finalizar Seed
-    const residueUsd = residue.muln(seedStageBefore.priceUsd.toNumber()).div(new anchor.BN(1e9)).toNumber();
-    await printStatusTable("Finalización de Seed por venta total", seedStagePda, seedUsdcVault, "USDC", residueUsd);
+    const residueUsd = residue
+      .muln(seedStageBefore.priceUsd.toNumber())
+      .div(new anchor.BN(1e9))
+      .toNumber();
+    await printStatusTable(
+      "Finalización de Seed por venta total",
+      seedStagePda,
+      seedUsdcVault,
+      "USDC",
+      residueUsd
+    );
   });
 
   it("Permite comprar tokens en la etapa Private con USDC exitosamente después de que finaliza Seed", async () => {
@@ -598,16 +776,30 @@ describe("yeshua-escrow-program", () => {
 
     const privateStage = await program.account.stage.fetch(privateStagePda);
     // $1,000 a precio de Private $0.004 = 250,000 tokens (con 9 decimales)
-    expect(privateStage.tokensSold.toString()).to.equal((250_000n * 1_000_000_000n).toString());
+    expect(privateStage.tokensSold.toString()).to.equal(
+      (250_000n * 1_000_000_000n).toString()
+    );
 
     // Validar PDA de registro de inversor
     // Total de Private: 250,000 tokens.
-    const investorRegistry = await program.account.investorRegistry.fetch(privateInvestorRegistryPda);
-    expect(investorRegistry.stage.toBase58()).to.equal(privateStagePda.toBase58());
-    expect(investorRegistry.tokensBought.toString()).to.equal((250_000n * 1_000_000_000n).toString());
+    const investorRegistry = await program.account.investorRegistry.fetch(
+      privateInvestorRegistryPda
+    );
+    expect(investorRegistry.stage.toBase58()).to.equal(
+      privateStagePda.toBase58()
+    );
+    expect(investorRegistry.tokensBought.toString()).to.equal(
+      (250_000n * 1_000_000_000n).toString()
+    );
 
     // Imprimir tabla post-compra en Private
-    await printStatusTable("Compra en Private con USDC", privateStagePda, privateUsdcVault, "USDC", 1000);
+    await printStatusTable(
+      "Compra en Private con USDC",
+      privateStagePda,
+      privateUsdcVault,
+      "USDC",
+      1000
+    );
   });
 
   it("Permite comprar tokens en la etapa Private con USDT de forma exitosa", async () => {
@@ -637,26 +829,39 @@ describe("yeshua-escrow-program", () => {
     // Compra anterior en Private: 250,000 tokens ($1,000 USDC)
     // Compra actual: $2,000 a precio de Private $0.004 = 500,000 tokens (con 9 decimales)
     // Total vendidos en Private: 750,000 tokens
-    expect(privateStage.tokensSold.toString()).to.equal((750_000n * 1_000_000_000n).toString());
+    expect(privateStage.tokensSold.toString()).to.equal(
+      (750_000n * 1_000_000_000n).toString()
+    );
 
     // Validar PDA de registro de inversor
     // Total de Private: 750,000 tokens (250,000 USDC + 500,000 USDT)
-    const investorRegistry = await program.account.investorRegistry.fetch(privateInvestorRegistryPda);
-    expect(investorRegistry.tokensBought.toString()).to.equal((750_000n * 1_000_000_000n).toString());
+    const investorRegistry = await program.account.investorRegistry.fetch(
+      privateInvestorRegistryPda
+    );
+    expect(investorRegistry.tokensBought.toString()).to.equal(
+      (750_000n * 1_000_000_000n).toString()
+    );
 
     // Imprimir tabla post-compra con USDT en Private
-    await printStatusTable("Compra en Private con USDT", privateStagePda, privateUsdtVault, "USDT", 2000);
+    await printStatusTable(
+      "Compra en Private con USDT",
+      privateStagePda,
+      privateUsdtVault,
+      "USDT",
+      2000
+    );
   });
 
   it("Permite comprar tokens en la etapa Private con SOL de forma exitosa", async () => {
     const { price, exponent } = await getSolPriceFeedVal();
-    const solPriceUsd = price / (10 ** Math.abs(exponent));
+    const solPriceUsd = price / 10 ** Math.abs(exponent);
 
     console.log("Precio SOL/USD: ", solPriceUsd);
 
     // Invertir $500 USD en SOL
     const usdAmount = 500;
-    const amountLamportsVal = (usdAmount / solPriceUsd) * anchor.web3.LAMPORTS_PER_SOL;
+    const amountLamportsVal =
+      (usdAmount / solPriceUsd) * anchor.web3.LAMPORTS_PER_SOL;
     const amountLamports = new anchor.BN(Math.ceil(amountLamportsVal));
 
     // Transferir SOL desde el admin al inversor para evitar faucet rate limits
@@ -664,7 +869,8 @@ describe("yeshua-escrow-program", () => {
       SystemProgram.transfer({
         fromPubkey: admin.publicKey,
         toPubkey: investor.publicKey,
-        lamports: amountLamports.toNumber() + 0.05 * anchor.web3.LAMPORTS_PER_SOL,
+        lamports:
+          amountLamports.toNumber() + 0.05 * anchor.web3.LAMPORTS_PER_SOL,
       })
     );
     await provider.sendAndConfirm(transferTx, [admin]);
@@ -672,11 +878,16 @@ describe("yeshua-escrow-program", () => {
     // Calcular tokens a comprar basándonos en 1.75 SOL
     const power = 3 - exponent;
     const divisor = 10 ** power;
-    const amountPaymentUsd = amountLamports.mul(new anchor.BN(price)).div(new anchor.BN(divisor)).toNumber();
+    const amountPaymentUsd = amountLamports
+      .mul(new anchor.BN(price))
+      .div(new anchor.BN(divisor))
+      .toNumber();
 
     const privateStage = await program.account.stage.fetch(privateStagePda);
     const priceUsd = privateStage.priceUsd.toNumber();
-    const tokensToBuy = new anchor.BN(Math.floor((amountPaymentUsd * 1e9) / priceUsd));
+    const tokensToBuy = new anchor.BN(
+      Math.floor((amountPaymentUsd * 1e9) / priceUsd)
+    );
 
     const balanceBefore = await provider.connection.getBalance(privateSolVault);
 
@@ -697,15 +908,29 @@ describe("yeshua-escrow-program", () => {
     console.log("Firma de la transacción buyPrivateSol:", tx);
 
     const balanceAfter = await provider.connection.getBalance(privateSolVault);
-    expect(balanceAfter - balanceBefore).to.be.closeTo(amountLamports.toNumber(), amountLamports.toNumber() * 0.02);
+    expect(balanceAfter - balanceBefore).to.be.closeTo(
+      amountLamports.toNumber(),
+      amountLamports.toNumber() * 0.02
+    );
 
     // Validar tokens comprados dinámicamente
     const expectedTotalTokens = 750_000_000_000_000 + tokensToBuy.toNumber();
 
-    const investorRegistry = await program.account.investorRegistry.fetch(privateInvestorRegistryPda);
-    expect(Number(investorRegistry.tokensBought)).to.be.closeTo(expectedTotalTokens, expectedTotalTokens * 0.02);
+    const investorRegistry = await program.account.investorRegistry.fetch(
+      privateInvestorRegistryPda
+    );
+    expect(Number(investorRegistry.tokensBought)).to.be.closeTo(
+      expectedTotalTokens,
+      expectedTotalTokens * 0.02
+    );
 
-    await printStatusTable("Compra en Private con SOL", privateStagePda, privateSolVault, "SOL", amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL);
+    await printStatusTable(
+      "Compra en Private con SOL",
+      privateStagePda,
+      privateSolVault,
+      "SOL",
+      amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL
+    );
   });
 
   it("Falla al comprar en la etapa Public antes de que finalice la etapa Private", async () => {
@@ -738,9 +963,13 @@ describe("yeshua-escrow-program", () => {
         .signers([investor])
         .rpc();
 
-      expect.fail("Debería haber fallado porque la etapa Private no ha finalizado.");
+      expect.fail(
+        "Debería haber fallado porque la etapa Private no ha finalizado."
+      );
     } catch (err: any) {
-      expect(err.message).to.contain("La etapa de preventa anterior no ha finalizado.");
+      expect(err.message).to.contain(
+        "La etapa de preventa anterior no ha finalizado."
+      );
     }
   });
 
@@ -756,8 +985,12 @@ describe("yeshua-escrow-program", () => {
     );
 
     // Calculamos dinámicamente los tokens restantes
-    const privateStageBefore = await program.account.stage.fetch(privateStagePda);
-    const remainingTokens = privateStageBefore.allocatedTokens.sub(privateStageBefore.tokensSold);
+    const privateStageBefore = await program.account.stage.fetch(
+      privateStagePda
+    );
+    const remainingTokens = privateStageBefore.allocatedTokens.sub(
+      privateStageBefore.tokensSold
+    );
 
     // Hacemos compras de a 2,500,000 tokens (equivalente a $10,000 USD) y el residuo final
     const blockTokens = new anchor.BN(2_500_000).mul(new anchor.BN(1e9));
@@ -779,7 +1012,7 @@ describe("yeshua-escrow-program", () => {
         .signers([investor])
         .rpc();
       totalTokensBought = totalTokensBought.add(blockTokens);
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise((resolve) => setTimeout(resolve, 1500));
     }
 
     // Comprar el residuo restante
@@ -809,8 +1042,17 @@ describe("yeshua-escrow-program", () => {
     expect(privateStage.finished).to.be.true;
 
     // Imprimir tabla después de finalizar Private
-    const residueUsd = residue.muln(privateStageBefore.priceUsd.toNumber()).div(new anchor.BN(1e9)).toNumber();
-    await printStatusTable("Finalización de Private por venta total", privateStagePda, privateUsdcVault, "USDC", residueUsd);
+    const residueUsd = residue
+      .muln(privateStageBefore.priceUsd.toNumber())
+      .div(new anchor.BN(1e9))
+      .toNumber();
+    await printStatusTable(
+      "Finalización de Private por venta total",
+      privateStagePda,
+      privateUsdcVault,
+      "USDC",
+      residueUsd
+    );
   });
 
   it("Permite comprar tokens en la etapa Public con USDC exitosamente después de que finaliza Private", async () => {
@@ -838,16 +1080,30 @@ describe("yeshua-escrow-program", () => {
 
     const publicStage = await program.account.stage.fetch(publicStagePda);
     // $1,500 a precio de Public $0.006 = 250,000 tokens (con 9 decimales)
-    expect(publicStage.tokensSold.toString()).to.equal((250_000n * 1_000_000_000n).toString());
+    expect(publicStage.tokensSold.toString()).to.equal(
+      (250_000n * 1_000_000_000n).toString()
+    );
 
     // Validar PDA de registro de inversor
     // Total de Public: 250,000 tokens
-    const investorRegistry = await program.account.investorRegistry.fetch(publicInvestorRegistryPda);
-    expect(investorRegistry.stage.toBase58()).to.equal(publicStagePda.toBase58());
-    expect(investorRegistry.tokensBought.toString()).to.equal((250_000n * 1_000_000_000n).toString());
+    const investorRegistry = await program.account.investorRegistry.fetch(
+      publicInvestorRegistryPda
+    );
+    expect(investorRegistry.stage.toBase58()).to.equal(
+      publicStagePda.toBase58()
+    );
+    expect(investorRegistry.tokensBought.toString()).to.equal(
+      (250_000n * 1_000_000_000n).toString()
+    );
 
     // Imprimir tabla post-compra en Public con USDC
-    await printStatusTable("Compra en Public con USDC", publicStagePda, publicUsdcVault, "USDC", 1500);
+    await printStatusTable(
+      "Compra en Public con USDC",
+      publicStagePda,
+      publicUsdcVault,
+      "USDC",
+      1500
+    );
   });
 
   it("Permite comprar tokens en la etapa Public con USDT de forma exitosa", async () => {
@@ -877,24 +1133,37 @@ describe("yeshua-escrow-program", () => {
     // Compra anterior en Public: 250,000 tokens ($1,500 USDC)
     // Compra actual: $3,000 a precio de Public $0.006 = 500,000 tokens (con 9 decimales)
     // Total vendidos en Public: 750,000 tokens
-    expect(publicStage.tokensSold.toString()).to.equal((750_000n * 1_000_000_000n).toString());
+    expect(publicStage.tokensSold.toString()).to.equal(
+      (750_000n * 1_000_000_000n).toString()
+    );
 
     // Validar PDA de registro de inversor
     // Total de Public: 750,000 tokens (250,000 USDC + 500,000 USDT)
-    const investorRegistry = await program.account.investorRegistry.fetch(publicInvestorRegistryPda);
-    expect(investorRegistry.tokensBought.toString()).to.equal((750_000n * 1_000_000_000n).toString());
+    const investorRegistry = await program.account.investorRegistry.fetch(
+      publicInvestorRegistryPda
+    );
+    expect(investorRegistry.tokensBought.toString()).to.equal(
+      (750_000n * 1_000_000_000n).toString()
+    );
 
     // Imprimir tabla post-compra en Public con USDT
-    await printStatusTable("Compra en Public con USDT", publicStagePda, publicUsdtVault, "USDT", 3000);
+    await printStatusTable(
+      "Compra en Public con USDT",
+      publicStagePda,
+      publicUsdtVault,
+      "USDT",
+      3000
+    );
   });
 
   it("Permite comprar tokens en la etapa Public con SOL de forma exitosa", async () => {
     const { price, exponent } = await getSolPriceFeedVal();
-    const solPriceUsd = price / (10 ** Math.abs(exponent));
+    const solPriceUsd = price / 10 ** Math.abs(exponent);
 
     // Invertir $150 USD en SOL
     const usdAmount = 150;
-    const amountLamportsVal = (usdAmount / solPriceUsd) * anchor.web3.LAMPORTS_PER_SOL;
+    const amountLamportsVal =
+      (usdAmount / solPriceUsd) * anchor.web3.LAMPORTS_PER_SOL;
     const amountLamports = new anchor.BN(Math.ceil(amountLamportsVal));
 
     // Transferir SOL desde el admin al inversor para evitar faucet rate limits
@@ -902,7 +1171,8 @@ describe("yeshua-escrow-program", () => {
       SystemProgram.transfer({
         fromPubkey: admin.publicKey,
         toPubkey: investor.publicKey,
-        lamports: amountLamports.toNumber() + 0.05 * anchor.web3.LAMPORTS_PER_SOL,
+        lamports:
+          amountLamports.toNumber() + 0.05 * anchor.web3.LAMPORTS_PER_SOL,
       })
     );
     await provider.sendAndConfirm(transferTx, [admin]);
@@ -910,11 +1180,16 @@ describe("yeshua-escrow-program", () => {
     // Calcular tokens a comprar basándonos en 1.75 SOL
     const power = 3 - exponent;
     const divisor = 10 ** power;
-    const amountPaymentUsd = amountLamports.mul(new anchor.BN(price)).div(new anchor.BN(divisor)).toNumber();
+    const amountPaymentUsd = amountLamports
+      .mul(new anchor.BN(price))
+      .div(new anchor.BN(divisor))
+      .toNumber();
 
     const publicStage = await program.account.stage.fetch(publicStagePda);
     const priceUsd = publicStage.priceUsd.toNumber();
-    const tokensToBuy = new anchor.BN(Math.floor((amountPaymentUsd * 1e9) / priceUsd));
+    const tokensToBuy = new anchor.BN(
+      Math.floor((amountPaymentUsd * 1e9) / priceUsd)
+    );
 
     const balanceBefore = await provider.connection.getBalance(publicSolVault);
 
@@ -935,60 +1210,105 @@ describe("yeshua-escrow-program", () => {
     console.log("Firma de la transacción buyPublicSol:", tx);
 
     const balanceAfter = await provider.connection.getBalance(publicSolVault);
-    expect(balanceAfter - balanceBefore).to.be.closeTo(amountLamports.toNumber(), amountLamports.toNumber() * 0.02);
+    expect(balanceAfter - balanceBefore).to.be.closeTo(
+      amountLamports.toNumber(),
+      amountLamports.toNumber() * 0.02
+    );
 
     // Validar tokens comprados dinámicamente
     const expectedTotalTokens = 750_000_000_000_000 + tokensToBuy.toNumber();
 
-    const investorRegistry = await program.account.investorRegistry.fetch(publicInvestorRegistryPda);
-    expect(Number(investorRegistry.tokensBought)).to.be.closeTo(expectedTotalTokens, expectedTotalTokens * 0.02);
+    const investorRegistry = await program.account.investorRegistry.fetch(
+      publicInvestorRegistryPda
+    );
+    expect(Number(investorRegistry.tokensBought)).to.be.closeTo(
+      expectedTotalTokens,
+      expectedTotalTokens * 0.02
+    );
 
-    await printStatusTable("Compra en Public con SOL", publicStagePda, publicSolVault, "SOL", amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL);
+    await printStatusTable(
+      "Compra en Public con SOL",
+      publicStagePda,
+      publicSolVault,
+      "SOL",
+      amountLamports.toNumber() / anchor.web3.LAMPORTS_PER_SOL
+    );
   });
 
   it("Comprueba el fondeo total acumulado de todas las rondas y el balance de todas sus bóvedas", async () => {
     // Obtener los balances finales de todas las bóvedas de USDC y USDT de todas las etapas
-    const seedUsdcBal = await provider.connection.getTokenAccountBalance(seedUsdcVault);
-    const seedUsdtBal = await provider.connection.getTokenAccountBalance(seedUsdtVault);
+    const seedUsdcBal = await provider.connection.getTokenAccountBalance(
+      seedUsdcVault
+    );
+    const seedUsdtBal = await provider.connection.getTokenAccountBalance(
+      seedUsdtVault
+    );
     const seedSolBal = await provider.connection.getBalance(seedSolVault);
 
-    const privateUsdcBal = await provider.connection.getTokenAccountBalance(privateUsdcVault);
-    const privateUsdtBal = await provider.connection.getTokenAccountBalance(privateUsdtVault);
+    const privateUsdcBal = await provider.connection.getTokenAccountBalance(
+      privateUsdcVault
+    );
+    const privateUsdtBal = await provider.connection.getTokenAccountBalance(
+      privateUsdtVault
+    );
     const privateSolBal = await provider.connection.getBalance(privateSolVault);
 
-    const publicUsdcBal = await provider.connection.getTokenAccountBalance(publicUsdcVault);
-    const publicUsdtBal = await provider.connection.getTokenAccountBalance(publicUsdtVault);
+    const publicUsdcBal = await provider.connection.getTokenAccountBalance(
+      publicUsdcVault
+    );
+    const publicUsdtBal = await provider.connection.getTokenAccountBalance(
+      publicUsdtVault
+    );
     const publicSolBal = await provider.connection.getBalance(publicSolVault);
 
     const seedStage = await program.account.stage.fetch(seedStagePda);
     const privateStage = await program.account.stage.fetch(privateStagePda);
     const publicStage = await program.account.stage.fetch(publicStagePda);
 
-    console.log("\n=================== REPORTE FINAL DE LAS RONDAS ===================");
+    console.log(
+      "\n=================== REPORTE FINAL DE LAS RONDAS ==================="
+    );
     console.table([
       {
-        "Ronda": "Seed",
-        "Tokens Vendidos": (Number(seedStage.tokensSold) / 1e9).toLocaleString() + " YESHUA",
-        "Balance USDC": `$${(Number(seedUsdcBal.value.amount) / 1e6).toLocaleString()}`,
-        "Balance USDT": `$${(Number(seedUsdtBal.value.amount) / 1e6).toLocaleString()}`,
-        "Balance SOL (Lamports)": `${seedSolBal.toLocaleString()} lamports`
+        Ronda: "Seed",
+        "Tokens Vendidos":
+          (Number(seedStage.tokensSold) / 1e9).toLocaleString() + " YESHUA",
+        "Balance USDC": `$${(
+          Number(seedUsdcBal.value.amount) / 1e6
+        ).toLocaleString()}`,
+        "Balance USDT": `$${(
+          Number(seedUsdtBal.value.amount) / 1e6
+        ).toLocaleString()}`,
+        "Balance SOL (Lamports)": `${seedSolBal.toLocaleString()} lamports`,
       },
       {
-        "Ronda": "Private",
-        "Tokens Vendidos": (Number(privateStage.tokensSold) / 1e9).toLocaleString() + " YESHUA",
-        "Balance USDC": `$${(Number(privateUsdcBal.value.amount) / 1e6).toLocaleString()}`,
-        "Balance USDT": `$${(Number(privateUsdtBal.value.amount) / 1e6).toLocaleString()}`,
-        "Balance SOL (Lamports)": `${privateSolBal.toLocaleString()} lamports`
+        Ronda: "Private",
+        "Tokens Vendidos":
+          (Number(privateStage.tokensSold) / 1e9).toLocaleString() + " YESHUA",
+        "Balance USDC": `$${(
+          Number(privateUsdcBal.value.amount) / 1e6
+        ).toLocaleString()}`,
+        "Balance USDT": `$${(
+          Number(privateUsdtBal.value.amount) / 1e6
+        ).toLocaleString()}`,
+        "Balance SOL (Lamports)": `${privateSolBal.toLocaleString()} lamports`,
       },
       {
-        "Ronda": "Public",
-        "Tokens Vendidos": (Number(publicStage.tokensSold) / 1e9).toLocaleString() + " YESHUA",
-        "Balance USDC": `$${(Number(publicUsdcBal.value.amount) / 1e6).toLocaleString()}`,
-        "Balance USDT": `$${(Number(publicUsdtBal.value.amount) / 1e6).toLocaleString()}`,
-        "Balance SOL (Lamports)": `${publicSolBal.toLocaleString()} lamports`
-      }
+        Ronda: "Public",
+        "Tokens Vendidos":
+          (Number(publicStage.tokensSold) / 1e9).toLocaleString() + " YESHUA",
+        "Balance USDC": `$${(
+          Number(publicUsdcBal.value.amount) / 1e6
+        ).toLocaleString()}`,
+        "Balance USDT": `$${(
+          Number(publicUsdtBal.value.amount) / 1e6
+        ).toLocaleString()}`,
+        "Balance SOL (Lamports)": `${publicSolBal.toLocaleString()} lamports`,
+      },
     ]);
-    console.log("===================================================================\n");
+    console.log(
+      "===================================================================\n"
+    );
   });
 
   it("Permite al administrador retirar SOL de la bóveda de una etapa de forma exitosa", async () => {
@@ -1012,13 +1332,20 @@ describe("yeshua-escrow-program", () => {
 
     console.log("Firma de la transacción withdrawSol:", tx);
 
-    const seedSolVaultBalAfter = await provider.connection.getBalance(seedSolVault);
-    expect(seedSolVaultBal - seedSolVaultBalAfter).to.equal(withdrawAmount.toNumber());
+    const seedSolVaultBalAfter = await provider.connection.getBalance(
+      seedSolVault
+    );
+    expect(seedSolVaultBal - seedSolVaultBalAfter).to.equal(
+      withdrawAmount.toNumber()
+    );
   });
 
   it("Falla al retirar tokens si la etapa no ha finalizado", async () => {
     const withdrawAmount = new anchor.BN(500 * 1_000_000);
-    const adminUsdcAta = await getAssociatedTokenAddress(usdcMint, admin.publicKey);
+    const adminUsdcAta = await getAssociatedTokenAddress(
+      usdcMint,
+      admin.publicKey
+    );
 
     try {
       await createAssociatedTokenAccount(
@@ -1027,7 +1354,7 @@ describe("yeshua-escrow-program", () => {
         usdcMint,
         admin.publicKey
       );
-    } catch { }
+    } catch {}
 
     try {
       await program.methods
@@ -1047,15 +1374,22 @@ describe("yeshua-escrow-program", () => {
 
       expect.fail("Debería haber fallado porque la etapa no ha finalizado.");
     } catch (err: any) {
-      expect(err.message).to.contain("La etapa de preventa aún no ha finalizado.");
+      expect(err.message).to.contain(
+        "La etapa de preventa aún no ha finalizado."
+      );
     }
   });
 
   it("Permite al administrador retirar tokens de la bóveda de una etapa finalizada de forma exitosa", async () => {
-    const seedUsdcBalBefore = await provider.connection.getTokenAccountBalance(seedUsdcVault);
+    const seedUsdcBalBefore = await provider.connection.getTokenAccountBalance(
+      seedUsdcVault
+    );
     const withdrawAmount = new anchor.BN(seedUsdcBalBefore.value.amount);
 
-    const adminUsdcAta = await getAssociatedTokenAddress(usdcMint, admin.publicKey);
+    const adminUsdcAta = await getAssociatedTokenAddress(
+      usdcMint,
+      admin.publicKey
+    );
 
     try {
       await createAssociatedTokenAccount(
@@ -1064,9 +1398,11 @@ describe("yeshua-escrow-program", () => {
         usdcMint,
         admin.publicKey
       );
-    } catch { }
+    } catch {}
 
-    const adminUsdcBalBefore = await provider.connection.getTokenAccountBalance(adminUsdcAta);
+    const adminUsdcBalBefore = await provider.connection.getTokenAccountBalance(
+      adminUsdcAta
+    );
 
     const tx = await program.methods
       .withdrawTokens(withdrawAmount)
@@ -1084,11 +1420,18 @@ describe("yeshua-escrow-program", () => {
 
     console.log("Firma de la transacción withdrawTokens (USDC):", tx);
 
-    const seedUsdcBalAfter = await provider.connection.getTokenAccountBalance(seedUsdcVault);
-    const adminUsdcBalAfter = await provider.connection.getTokenAccountBalance(adminUsdcAta);
+    const seedUsdcBalAfter = await provider.connection.getTokenAccountBalance(
+      seedUsdcVault
+    );
+    const adminUsdcBalAfter = await provider.connection.getTokenAccountBalance(
+      adminUsdcAta
+    );
 
     expect(Number(seedUsdcBalAfter.value.amount)).to.equal(0);
-    expect(Number(adminUsdcBalAfter.value.amount) - Number(adminUsdcBalBefore.value.amount)).to.equal(Number(withdrawAmount));
+    expect(
+      Number(adminUsdcBalAfter.value.amount) -
+        Number(adminUsdcBalBefore.value.amount)
+    ).to.equal(Number(withdrawAmount));
   });
 
   it("Vende por completo la etapa Public para marcarla como finalizada", async () => {
@@ -1104,7 +1447,9 @@ describe("yeshua-escrow-program", () => {
 
     // Calculamos dinámicamente los tokens restantes en la etapa Public
     const publicStageBefore = await program.account.stage.fetch(publicStagePda);
-    const remainingTokens = publicStageBefore.allocatedTokens.sub(publicStageBefore.tokensSold);
+    const remainingTokens = publicStageBefore.allocatedTokens.sub(
+      publicStageBefore.tokensSold
+    );
 
     // Hacemos compras de a 800,000 tokens (menos del máximo de $5,000) y el residuo final
     const blockTokens = new anchor.BN(800_000).mul(new anchor.BN(1e9));
@@ -1126,7 +1471,7 @@ describe("yeshua-escrow-program", () => {
         .signers([investor])
         .rpc();
       totalTokensBought = totalTokensBought.add(blockTokens);
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
 
     // Comprar el residuo restante
@@ -1151,14 +1496,20 @@ describe("yeshua-escrow-program", () => {
 
     const publicStageAfter = await program.account.stage.fetch(publicStagePda);
     expect(publicStageAfter.finished).to.be.true;
-    expect(Number(publicStageAfter.tokensSold)).to.equal(Number(publicStageAfter.allocatedTokens));
+    expect(Number(publicStageAfter.tokensSold)).to.equal(
+      Number(publicStageAfter.allocatedTokens)
+    );
   });
 
   it("Permite al administrador retirar tokens de la bóveda de la etapa Public finalizada de forma exitosa", async () => {
-    const publicUsdcBalBefore = await provider.connection.getTokenAccountBalance(publicUsdcVault);
+    const publicUsdcBalBefore =
+      await provider.connection.getTokenAccountBalance(publicUsdcVault);
     const withdrawAmount = new anchor.BN(publicUsdcBalBefore.value.amount);
 
-    const adminUsdcAta = await getAssociatedTokenAddress(usdcMint, admin.publicKey);
+    const adminUsdcAta = await getAssociatedTokenAddress(
+      usdcMint,
+      admin.publicKey
+    );
 
     try {
       await createAssociatedTokenAccount(
@@ -1167,9 +1518,11 @@ describe("yeshua-escrow-program", () => {
         usdcMint,
         admin.publicKey
       );
-    } catch { }
+    } catch {}
 
-    const adminUsdcBalBefore = await provider.connection.getTokenAccountBalance(adminUsdcAta);
+    const adminUsdcBalBefore = await provider.connection.getTokenAccountBalance(
+      adminUsdcAta
+    );
 
     const tx = await program.methods
       .withdrawTokens(withdrawAmount)
@@ -1187,34 +1540,79 @@ describe("yeshua-escrow-program", () => {
 
     console.log("Firma de la transacción withdrawTokens (USDC - Public):", tx);
 
-    const publicUsdcBalAfter = await provider.connection.getTokenAccountBalance(publicUsdcVault);
-    const adminUsdcBalAfter = await provider.connection.getTokenAccountBalance(adminUsdcAta);
+    const publicUsdcBalAfter = await provider.connection.getTokenAccountBalance(
+      publicUsdcVault
+    );
+    const adminUsdcBalAfter = await provider.connection.getTokenAccountBalance(
+      adminUsdcAta
+    );
 
     expect(Number(publicUsdcBalAfter.value.amount)).to.equal(0);
     expect(
-      Number(adminUsdcBalAfter.value.amount) - Number(adminUsdcBalBefore.value.amount)
+      Number(adminUsdcBalAfter.value.amount) -
+        Number(adminUsdcBalBefore.value.amount)
     ).to.equal(Number(withdrawAmount));
   });
 
   it("Permite al administrador retirar todos los fondos restantes de todas las bóvedas de todas las etapas finalizadas", async () => {
-    const adminUsdcAta = await getAssociatedTokenAddress(usdcMint, admin.publicKey);
-    const adminUsdtAta = await getAssociatedTokenAddress(usdtMint, admin.publicKey);
+    const adminUsdcAta = await getAssociatedTokenAddress(
+      usdcMint,
+      admin.publicKey
+    );
+    const adminUsdtAta = await getAssociatedTokenAddress(
+      usdtMint,
+      admin.publicKey
+    );
 
     // Asegurar que las cuentas asociadas de tokens de admin existen
-    try { await createAssociatedTokenAccount(provider.connection, admin, usdcMint, admin.publicKey); } catch { }
-    try { await createAssociatedTokenAccount(provider.connection, admin, usdtMint, admin.publicKey); } catch { }
+    try {
+      await createAssociatedTokenAccount(
+        provider.connection,
+        admin,
+        usdcMint,
+        admin.publicKey
+      );
+    } catch {}
+    try {
+      await createAssociatedTokenAccount(
+        provider.connection,
+        admin,
+        usdtMint,
+        admin.publicKey
+      );
+    } catch {}
 
     const stages = [
-      { name: "Seed", pda: seedStagePda, usdcVault: seedUsdcVault, usdtVault: seedUsdtVault, solVault: seedSolVault },
-      { name: "Private", pda: privateStagePda, usdcVault: privateUsdcVault, usdtVault: privateUsdtVault, solVault: privateSolVault },
-      { name: "Public", pda: publicStagePda, usdcVault: publicUsdcVault, usdtVault: publicUsdtVault, solVault: publicSolVault },
+      {
+        name: "Seed",
+        pda: seedStagePda,
+        usdcVault: seedUsdcVault,
+        usdtVault: seedUsdtVault,
+        solVault: seedSolVault,
+      },
+      {
+        name: "Private",
+        pda: privateStagePda,
+        usdcVault: privateUsdcVault,
+        usdtVault: privateUsdtVault,
+        solVault: privateSolVault,
+      },
+      {
+        name: "Public",
+        pda: publicStagePda,
+        usdcVault: publicUsdcVault,
+        usdtVault: publicUsdtVault,
+        solVault: publicSolVault,
+      },
     ];
 
     for (const stg of stages) {
       console.log(`Reclamando fondos restantes de la ronda: ${stg.name}`);
 
       // 1. Retirar USDC si hay saldo
-      const usdcBal = await provider.connection.getTokenAccountBalance(stg.usdcVault);
+      const usdcBal = await provider.connection.getTokenAccountBalance(
+        stg.usdcVault
+      );
       const usdcAmt = new anchor.BN(usdcBal.value.amount);
       if (usdcAmt.gt(new anchor.BN(0))) {
         await program.methods
@@ -1234,7 +1632,9 @@ describe("yeshua-escrow-program", () => {
       }
 
       // 2. Retirar USDT si hay saldo
-      const usdtBal = await provider.connection.getTokenAccountBalance(stg.usdtVault);
+      const usdtBal = await provider.connection.getTokenAccountBalance(
+        stg.usdtVault
+      );
       const usdtAmt = new anchor.BN(usdtBal.value.amount);
       if (usdtAmt.gt(new anchor.BN(0))) {
         await program.methods
@@ -1275,15 +1675,20 @@ describe("yeshua-escrow-program", () => {
 
     // Verificar que todas las bóvedas de USDC y USDT están vacías
     for (const stg of stages) {
-      const usdcAfter = await provider.connection.getTokenAccountBalance(stg.usdcVault);
-      const usdtAfter = await provider.connection.getTokenAccountBalance(stg.usdtVault);
+      const usdcAfter = await provider.connection.getTokenAccountBalance(
+        stg.usdcVault
+      );
+      const usdtAfter = await provider.connection.getTokenAccountBalance(
+        stg.usdtVault
+      );
       const solAfter = await provider.connection.getBalance(stg.solVault);
 
       expect(Number(usdcAfter.value.amount)).to.equal(0);
       expect(Number(usdtAfter.value.amount)).to.equal(0);
       expect(solAfter).to.be.at.most(1176240); // Solo queda la renta
     }
-    console.log("Todos los fondos de todas las rondas fueron retirados exitosamente por el administrador.");
+    console.log(
+      "Todos los fondos de todas las rondas fueron retirados exitosamente por el administrador."
+    );
   });
 });
-
