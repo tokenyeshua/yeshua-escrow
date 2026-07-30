@@ -2,17 +2,17 @@ use anchor_lang::prelude::*;
 
 #[account]
 pub struct Stage {
-    /// Nombre de la etapa (ej. "seed", "private", "public").
-    pub name: String, // 4 bytes de prefijo + 10 bytes de contenido
+    /// Stage name (e.g., "seed", "private", "public").
+    pub name: String, // 4 bytes prefix + 10 bytes content
 
     /// --- Stats ---
     pub active: bool,
     pub finished: bool,
-    pub price_usd: u64, // Precio del token en USD con 6 decimales (ej. $0.002 = 2_000 microUSD)
-    pub minimum_buy_usd: u64, // Límite mínimo en USD con 6 decimales
-    pub maximum_buy_usd: u64, // Límite máximo en USD con 6 decimales
-    pub allocated_tokens: u64, // Total de tokens asignados (9 decimales)
-    pub tokens_sold: u64, // Total de tokens vendidos (9 decimales)
+    pub price_usd: u64, // Token price in USD with 6 decimals (e.g., $0.002 = 2_000 microUSD)
+    pub minimum_buy_usd: u64, // Minimum buy limit in USD with 6 decimals
+    pub maximum_buy_usd: u64, // Maximum buy limit in USD with 6 decimals
+    pub allocated_tokens: u64, // Total allocated tokens (9 decimals)
+    pub tokens_sold: u64, // Total tokens sold (9 decimals)
 
     /// --- Bumps ---
     pub bump: u8,

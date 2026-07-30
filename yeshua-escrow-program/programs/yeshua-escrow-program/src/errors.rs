@@ -2,28 +2,28 @@ use anchor_lang::prelude::*;
 
 #[error_code]
 pub enum ErrorCode {
-    #[msg("La etapa de preventa no está activa.")]
+    #[msg("The presale stage is not active.")]
     StageNotActive,
-    #[msg("La etapa de preventa ya ha finalizado.")]
+    #[msg("The presale stage has already finished.")]
     StageAlreadyFinished,
-    #[msg("La etapa de preventa anterior no ha finalizado.")]
+    #[msg("The previous presale stage has not finished.")]
     PreviousStageNotFinished,
-    #[msg("El monto de compra es menor que el mínimo permitido.")]
+    #[msg("The purchase amount is below the minimum allowed.")]
     BuyAmountTooLow,
-    #[msg("El monto de compra supera el máximo permitido.")]
+    #[msg("The purchase amount exceeds the maximum allowed.")]
     BuyAmountTooHigh,
-    #[msg("Desbordamiento en operación matemática.")]
+    #[msg("Math operation overflow.")]
     MathOverflow,
-    #[msg("No hay suficientes tokens asignados en esta etapa para completar la compra.")]
+    #[msg("Not enough tokens allocated in this stage to complete the purchase.")]
     InsufficientAllocatedTokens,
-    #[msg("El mint del token de pago es inválido.")]
+    #[msg("The payment token mint is invalid.")]
     InvalidMint,
-    #[msg("El propietario de la cuenta de token es inválido.")]
+    #[msg("The token account owner is invalid.")]
     InvalidOwner,
-    #[msg("La cuenta de bóveda provista no coincide con las bóvedas registradas para esta etapa.")]
+    #[msg("The provided vault account does not match the registered vaults for this stage.")]
     InvalidVault,
-    #[msg("No está autorizado para realizar esta acción administrativa.")]
+    #[msg("You are not authorized to perform this administrative action.")]
     Unauthorized,
-    #[msg("La etapa de preventa aún no ha finalizado.")]
+    #[msg("The presale stage has not finished yet.")]
     StageNotFinished,
 }

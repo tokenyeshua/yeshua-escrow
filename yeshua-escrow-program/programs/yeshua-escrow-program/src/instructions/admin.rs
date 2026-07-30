@@ -5,11 +5,11 @@ use anchor_spl::token::{Mint, Token, TokenAccount};
 use crate::errors::ErrorCode;
 use crate::state::*;
 
-/// Función administrativa para activar manualmente una etapa
+/// Administrative function to manually set a stage's active status
 pub fn set_stage_active(ctx: Context<SetStageActive>, active: bool) -> Result<()> {
     let stage = &mut ctx.accounts.stage;
     stage.active = active;
-    msg!("Etapa {} active set to {}", stage.name, active);
+    msg!("Stage {} active set to {}", stage.name, active);
     Ok(())
 }
 
@@ -32,13 +32,13 @@ pub struct SetStageActive<'info> {
     pub stage: Box<Account<'info, Stage>>,
 }
 
-/// Función administrativa para retirar SOL de la bóveda de una etapa
+/// Administrative function to withdraw SOL from a stage's vault
 pub fn withdraw_sol(ctx: Context<WithdrawSol>, amount: u64) -> Result<()> {
     ctx.accounts.sol_vault.sub_lamports(amount)?;
     ctx.accounts.admin.add_lamports(amount)?;
 
     msg!(
-        "Retirados {} lamports del SOL vault de la etapa {}",
+        "Withdrew {} lamports from SOL vault of stage {}",
         amount,
         ctx.accounts.stage.name
     );
@@ -74,7 +74,7 @@ pub struct WithdrawSol<'info> {
     pub system_program: Program<'info, System>,
 }
 
-/// Función administrativa para retirar tokens (USDC/USDT) de la bóveda de una etapa finalizada
+/// Administrative function to withdraw tokens (USDC/USDT) from a finished stage's vault
 pub fn withdraw_tokens(ctx: Context<WithdrawTokens>, amount: u64) -> Result<()> {
     let stage_name = ctx.accounts.stage.name.clone();
     let bump = ctx.accounts.stage.bump;
@@ -90,7 +90,7 @@ pub fn withdraw_tokens(ctx: Context<WithdrawTokens>, amount: u64) -> Result<()> 
     anchor_spl::token::transfer(cpi_ctx, amount)?;
 
     msg!(
-        "Retirados {} tokens de la bóveda de la etapa {}",
+        "Withdrew {} tokens from vault of stage {}",
         amount,
         ctx.accounts.stage.name
     );

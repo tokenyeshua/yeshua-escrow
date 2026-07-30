@@ -1,66 +1,66 @@
 # 🛡️ Yeshua Escrow - Solana Program
 
-Bienvenido al repositorio oficial del **Contrato Inteligente de Preventa (Escrow) del Proyecto Yeshua**, diseñado y desarrollado bajo el framework **Anchor v0.32.1** para la blockchain de Solana.
+Welcome to the official repository of the **Yeshua Project Presale Smart Contract (Escrow)**, designed and developed using the **Anchor v0.32.1** framework for the Solana blockchain.
 
-Este contrato gestiona las fases de preventa (Seed, Private y Public) de forma descentralizada y segura, recibiendo contribuciones en **USDC** o **USDT** y controlando los límites individuales y globales según los parámetros definidos en el Whitepaper de Tokenomics del Proyecto Yeshua.
+This contract manages the presale phases (Seed, Private, and Public) in a decentralized and secure manner, receiving contributions in **USDC** or **USDT** (as well as **SOL**), and enforcing individual and global limits according to the parameters specified in the Yeshua Project Tokenomics Whitepaper.
 
 ---
 
-## 🏗️ Arquitectura Modular del Proyecto
+## 🏗️ Modular Project Architecture
 
-Siguiendo las mejores prácticas de ingeniería del ecosistema Solana, el programa ha sido refactorizado y modularizado por completo. Esto separa de forma limpia el punto de entrada de la lógica de negocio, mejorando la mantenibilidad, legibilidad y facilitando futuras auditorías.
+Following engineering best practices in the Solana ecosystem, the program has been completely refactored and modularized. This cleanly separates the entry point from business logic, improving maintainability, readability, and facilitating future audits.
 
-A continuación se detalla la estructura del código en `programs/yeshua-escrow-program/src/`:
+Below is the code structure under `programs/yeshua-escrow-program/src/`:
 
 ```text
 src/
-├── lib.rs                   # Enrutador principal y declaración de módulos de Anchor
-├── errors.rs                # Definición de todos los errores personalizados (ErrorCode)
-├── state/                   # Cuentas persistidas en la blockchain (Modelos de Datos)
-│   ├── mod.rs               # Re-exportador de submódulos de estado
-│   ├── global_state.rs      # Estructura del estado maestro (GlobalState)
-│   └── stage.rs             # Parámetros y estadísticas de cada etapa de preventa (Stage)
-└── instructions/            # Lógica y validación de contextos de cuentas
-    ├── mod.rs               # Re-exportador de submódulos de instrucciones
-    ├── init_global.rs       # Inicialización del sistema, etapas y creación de bóvedas
-    ├── buy.rs               # Compra de tokens en Seed, Private y Public con USDC/USDT
-    └── admin.rs             # Funciones de control administrativo (activar/finalizar etapas)
+├── lib.rs                   # Main router and Anchor module declarations
+├── errors.rs                # Definition of all custom errors (ErrorCode)
+├── state/                   # On-chain persisted accounts (Data Models)
+│   ├── mod.rs               # State submodule re-exporter
+│   ├── global_state.rs      # Master state structure (GlobalState)
+│   └── stage.rs             # Parameters and statistics for each presale stage (Stage)
+└── instructions/            # Logic and account context validations
+    ├── mod.rs               # Instruction submodule re-exporter
+    ├── init_global.rs       # System initialization, stage setup, and vault creation
+    ├── buy.rs               # Token purchases in Seed, Private, and Public with USDC/USDT/SOL
+    └── admin.rs             # Administrative control functions (stage activation/withdrawal)
 ```
 
-### 🗺️ Diagrama de Relaciones de Componentes
+### 🗺️ Component Relationship Diagram
 
-El flujo de ejecución y las dependencias del contrato se estructuran de la siguiente manera:
+The contract's execution flow and component dependencies are structured as follows:
 
 ```mermaid
 graph TD
-    %% Estilos de Nodos
+    %% Node Styles
     classDef main fill:#3f51b5,stroke:#333,stroke-width:2px,color:#fff;
     classDef logic fill:#00bcd4,stroke:#333,stroke-width:1px,color:#fff;
     classDef state fill:#4caf50,stroke:#333,stroke-width:1px,color:#fff;
     classDef err fill:#f44336,stroke:#333,stroke-width:1px,color:#fff;
 
-    subgraph Entrada
+    subgraph Entrypoint
         lib[lib.rs]:::main
     end
 
-    subgraph Errores
+    subgraph Errors
         errors[errors.rs]:::err
     end
 
-    subgraph Estado y Cuentas
+    subgraph State & Accounts
         mod_state[state/mod.rs]:::state
         global_state[state/global_state.rs]:::state
         stage_state[state/stage.rs]:::state
     end
 
-    subgraph Lógica de Negocio
+    subgraph Business Logic
         mod_inst[instructions/mod.rs]:::logic
         init_global[instructions/init_global.rs]:::logic
         buy[instructions/buy.rs]:::logic
         admin[instructions/admin.rs]:::logic
     end
 
-    %% Relaciones
+    %% Relationships
     lib --> mod_inst
     lib --> mod_state
     lib --> errors
@@ -72,7 +72,7 @@ graph TD
     mod_inst --> buy
     mod_inst --> admin
 
-    %% Accesos de Datos
+    %% Data Access
     init_global -.-> global_state
     init_global -.-> stage_state
     
@@ -87,104 +87,104 @@ graph TD
 
 ---
 
-## 💾 Desglose de Módulos
+## 💾 Module Breakdown
 
-### 1. `lib.rs` (Router Principal)
-Es el único punto de entrada del programa. No contiene lógica de negocio pesada, sino que expone las funciones públicas de Solana y redirige los contextos (`Context<T>`) directamente a los archivos específicos de la carpeta `instructions/`.
+### 1. `lib.rs` (Main Router)
+Serves as the single entry point for the program. It contains no heavy business logic; instead, it exposes public Solana functions and forwards account contexts (`Context<T>`) directly to specific handlers in `instructions/`.
 
-### 2. `errors.rs` (Control de Errores)
-Define el enum `ErrorCode` con mensajes descriptivos. Esto asegura que cualquier validación fallida en el lado del cliente (o tests) lance un error legible indicando exactamente la regla de negocio que se rompió (ej. límite de compra excedido, etapa inactiva, etc.).
+### 2. `errors.rs` (Error Control)
+Defines the `ErrorCode` enum with descriptive error messages. This ensures that failed validations on the client (or test) side throw readable errors stating the exact business rule violated (e.g., purchase limit exceeded, stage inactive, etc.).
 
-### 3. `state/` (Persistencia en Cadena)
-*   **`global_state.rs`:** Custodia la dirección del `admin` (multisig / keypair), los mints oficiales de la red (YESHUA, USDC, USDT) y los estados globales de finalización de las etapas.
-*   **`stage.rs`:** Define la estructura `Stage` para modelar de forma genérica los parámetros de las tres rondas de preventa. Esto incluye precios, asignación de tokens, montos mínimos/máximos de compra y las direcciones de las bóvedas de USDC, USDT y SOL asociadas a esa PDA.
+### 3. `state/` (On-Chain State Persistence)
+*   **`global_state.rs`:** Holds the `admin` address (multisig / keypair), official network mints (YESHUA, USDC, USDT), and stage completion statuses.
+*   **`stage.rs`:** Defines the `Stage` struct to generically model parameters for the three presale rounds. This includes pricing, token allocations, minimum/maximum buy limits, and the addresses of associated USDC, USDT, and SOL vaults for that PDA.
 
-### 4. `instructions/` (Validaciones y Transacciones)
-*   **`init_global.rs`:** Configura el estado global del sistema e inicializa en una sola transacción las 3 PDAs de las etapas (`seed_stage`, `private_stage`, `public_stage`) y crea sus respectivas cuentas asociadas de token (bóvedas) para recibir USDC, USDT y SOL.
-*   **`buy.rs`:** Contiene los manejadores de compra con stablecoins (`buy_seed_usdc`, `buy_seed_usdt`, `buy_private_usdc`, `buy_private_usdt`, `buy_public_usdc`, `buy_public_usdt`) y con SOL (`buy_seed_sol`, `buy_private_sol`, `buy_public_sol` utilizando el oráculo de Pyth para la cotización en tiempo real).
+### 4. `instructions/` (Validations & Handlers)
+*   **`init_global.rs`:** Configures system global state, initializes the 3 stage PDAs (`seed_stage`, `private_stage`, `public_stage`) in a single transaction, and creates associated token accounts (vaults) to receive USDC, USDT, and SOL.
+*   **`buy.rs`:** Contains purchase handlers for stablecoins (`buy_seed_usdc`, `buy_seed_usdt`, `buy_private_usdc`, `buy_private_usdt`, `buy_public_usdc`, `buy_public_usdt`) and SOL (`buy_seed_sol`, `buy_private_sol`, `buy_public_sol` using Pyth Oracles for real-time price feeds).
     
-    A diferencia de los modelos tradicionales, las funciones de compra ahora reciben como parámetro de entrada la **cantidad exacta de tokens a comprar** (`tokens_to_buy`), y es el contrato inteligente el que calcula dinámicamente el total a pagar (USDC/USDT o SOL). El proceso valida:
-    1. Que la etapa solicitada esté activa y no finalizada.
-    2. Que la etapa anterior haya concluido (en el caso de Private y Public).
-    3. Que queden suficientes tokens en la asignación de la ronda, limitando la compra al remanente si es necesario.
-    4. El costo total equivalente en USD con 6 decimales y que cumpla con los límites de compra mínima y máxima de la etapa.
-    5. Transfiere la cantidad correcta de stablecoins (USDC/USDT) o calcula y transfiere los lamports de SOL exactos del inversor a la bóveda.
+    Unlike traditional models, purchase functions take the **exact number of tokens to buy** (`tokens_to_buy`) as input, and the smart contract dynamically calculates the total payment due (USDC/USDT or SOL). The handler validates:
+    1. Requested stage is active and not finished.
+    2. Previous stage has concluded (for Private and Public stages).
+    3. Allocation has sufficient remaining tokens, capping to remaining tokens if necessary.
+    4. Equivalent total USD cost (with 6 decimals) meets stage minimum and maximum buy thresholds.
+    5. Transfers correct stablecoin amount (USDC/USDT) or converts and transfers exact SOL lamports from investor to vault.
 
-*   **`admin.rs`:** Permite al administrador activar manualmente cualquiera de las etapas para flexibilizar la transición de fases si se requiriera.
+*   **`admin.rs`:** Enables the administrator to manually adjust stage active statuses to provide flexible phase transitions when necessary, as well as withdraw funds from finished stage vaults.
 
 ---
 
-## 📈 Parámetros de Negocio por Fase (Whitepaper)
+## 📈 Business Parameters per Phase (Whitepaper)
 
-La preventa de Yeshua consta de tres rondas con parámetros fijos configurados automáticamente al inicializar:
+The Yeshua presale consists of three rounds with fixed parameters configured automatically upon initialization:
 
-| Fase | Precio Token ($YESHUA) | Asignación de Tokens | Compra Mínima | Compra Máxima |
+| Phase | Token Price ($YESHUA) | Token Allocation | Minimum Purchase | Maximum Purchase |
 | :--- | :--- | :--- | :--- | :--- |
 | **Seed** | $0.002 | 44,850,000 | $1,000 USD | $25,000 USD |
 | **Private** | $0.004 | 104,650,000 | $250 USD | $10,000 USD |
 | **Public** | $0.006 | 149,500,000 | $50 USD | $5,000 USD |
 
 > [!NOTE]
-> Todos los precios y límites de compra se evalúan con una precisión de 6 decimales para alinearse directamente con USDC y USDT. Para compras con SOL, el contrato consulta el precio del feed en tiempo real a través de Pyth Network on-chain. Los tokens `$YESHUA` se manejan a 9 decimales (granularidad estándar de Solana SPL).
+> All prices and purchase limits are evaluated with 6 decimal precision to align directly with USDC and USDT. For SOL purchases, the contract checks on-chain price feeds in real-time via Pyth Network. `$YESHUA` tokens use 9 decimals (Solana SPL standard granularity).
 
 > [!IMPORTANT]
-> El contrato valida con rigurosidad la secuencialidad de las rondas: para poder comprar en **Private** es requisito indispensable que **Seed** haya finalizado (estado `seed_finished` en True). De la misma manera, para comprar en **Public** es obligatorio que **Private** haya finalizado (`private_finished` en True).
+> The contract strictly enforces sequential stage progression: purchasing in **Private** requires **Seed** to be finished (`seed_finished` is True). Similarly, purchasing in **Public** requires **Private** to be finished (`private_finished` is True).
 
 ---
 
-## 🛠️ Comandos de Desarrollo y Verificación
+## 🛠️ Development & Verification Commands
 
-Para trabajar en este repositorio, asegúrate de tener instalados **Rust**, **Solana CLI** y **Anchor**.
+To work in this repository, ensure you have **Rust**, **Solana CLI**, and **Anchor** installed.
 
-### 1. Clonar e Instalar Dependencias
+### 1. Clone & Install Dependencies
 ```bash
 cd yeshua-escrow-program
 yarn install
 ```
 
-### 2. Compilar el Programa
-Asegúrate de estar en el directorio `yeshua-escrow-program/` (donde se encuentra `Anchor.toml`). Para verificar la compilación y generar los tipos de TypeScript (IDL):
+### 2. Build Program
+Make sure you are in `yeshua-escrow-program/` (where `Anchor.toml` is located). To compile and generate TypeScript IDL types:
 ```bash
 anchor build
 ```
 
-### 3. Ejecutar Pruebas Automatizadas
-Desde la carpeta `yeshua-escrow-program/`, ejecuta la suite de pruebas en Mocha/TypeScript para verificar de extremo a extremo la lógica financiera y las restricciones del administrador:
+### 3. Run Automated Tests
+From `yeshua-escrow-program/`, execute Mocha/TypeScript test suites to verify end-to-end financial logic and admin permissions:
 ```bash
 anchor test
 ```
 
 > [!TIP]
-> Si deseas ejecutar los tests de manera más rápida sin levantar de cero el validador de Solana (en caso de tener uno corriendo en segundo plano):
+> To run tests faster without restarting the local Solana validator (if one is running in background):
 > `anchor test --skip-local-validator`
 
-### 4. Generar Cliente Codama
+### 4. Generate Codama Client
 
-El proyecto utiliza **Codama** (anteriormente Kinobi) para generar clientes ligeros de JavaScript/TypeScript adaptados al estándar de Solana Web3.js v2.0.
+The project uses **Codama** (formerly Kinobi) to generate lightweight JavaScript/TypeScript clients for Solana Web3.js v2.0.
 
-Para generar el cliente, ejecuta el siguiente comando desde el directorio `yeshua-escrow-program`:
+To generate the client, execute from `yeshua-escrow-program`:
 ```bash
 source ~/.nvm/nvm.sh && npx ts-node scripts/create-codama-client.ts
 ```
-*(Nota: Si ya tienes `node` y `ts-node` en tu `PATH` global, puedes omitir la parte de `source ~/.nvm/nvm.sh` y ejecutar directamente `npx ts-node scripts/create-codama-client.ts`).*
+*(Note: If `node` and `ts-node` are in your global `PATH`, you can skip `source ~/.nvm/nvm.sh` and run `npx ts-node scripts/create-codama-client.ts` directly).*
 
-#### 🚨 Solución a Problemas Comunes de Compilación (Troubleshooting)
+#### 🚨 Troubleshooting Common Build Issues
 
-Si al intentar ejecutar el script de generación del cliente de Codama te encuentras con errores de compilación similares a:
+If running the Codama client generation script produces errors such as:
 - **`Cannot find module 'path' or its corresponding type declarations`** / **`Cannot find module 'fs'`**
 - **`Top-level 'await' expressions are only allowed when...`**
 - **`error TS2578: Unused '@ts-expect-error' directive.`**
 
-Sigue esta guía paso a paso para solucionarlos:
+Follow these steps to resolve:
 
-1. **Instalar los tipos de Node.js**:
-   Asegúrate de tener instalados los tipos de Node en el proyecto como dependencia de desarrollo:
+1. **Install Node.js types**:
+   Ensure Node types are installed in dev dependencies:
    ```bash
    yarn add -D @types/node
    ```
 
-2. **Habilitar los tipos de Node en `tsconfig.json`**:
-   Abre [tsconfig.json](./yeshua-escrow-program/tsconfig.json) y añade `"node"` al arreglo de `"types"` dentro de `compilerOptions`:
+2. **Enable Node types in `tsconfig.json`**:
+   Open [tsconfig.json](./yeshua-escrow-program/tsconfig.json) and add `"node"` to `"types"` array in `compilerOptions`:
    ```json
    "compilerOptions": {
      "types": [
@@ -195,8 +195,8 @@ Sigue esta guía paso a paso para solucionarlos:
    }
    ```
 
-3. **Envolver la ejecución en una función asíncrona (`main`)**:
-   Para evitar problemas de soporte de *Top-level await* en entornos CommonJS (estándar en Anchor), el script [create-codama-client.ts](./yeshua-escrow-program/scripts/create-codama-client.ts) debe envolver sus llamadas asíncronas dentro de una función `main`:
+3. **Wrap execution in async function (`main`)**:
+   To avoid top-level await limitations in CommonJS environments (standard in Anchor), [create-codama-client.ts](./yeshua-escrow-program/scripts/create-codama-client.ts) should wrap async calls inside a `main` function:
    ```typescript
    const main = async () => {
        const idl = await loadAnchorIDL();
@@ -211,36 +211,36 @@ Sigue esta guía paso a paso para solucionarlos:
    });
    ```
 
-4. **Remover directivas `@ts-expect-error` redundantes**:
-   Una vez que TypeScript tiene acceso a las declaraciones de tipos correctas y el archivo compila sin problemas, la directiva `// @ts-expect-error` que estuviera silenciando errores anteriores causará un error `TS2578 (Unused '@ts-expect-error' directive)`. Remueve el comentario para que compile limpiamente.
+4. **Remove redundant `@ts-expect-error` directives**:
+   Once TypeScript resolves types and compiles cleanly, any `// @ts-expect-error` directive will raise `TS2578 (Unused '@ts-expect-error' directive)`. Remove the comment to compile cleanly.
 
 ---
 
-## 🔑 Direcciones Derivadas del Programa (PDAs) y Bóvedas (Vaults)
+## 🔑 Program Derived Addresses (PDAs) & Vaults
 
-El programa utiliza PDAs (Program Derived Addresses) para la persistencia del estado en cadena de forma determinista y para la custodia descentralizada de fondos (bóvedas).
+The program uses PDAs for deterministic on-chain state persistence and decentralized vault custody.
 
-### 1. Mapa de PDAs del Programa
+### 1. Program PDA Map
 
-| Cuenta / Estado | Semillas (Seeds) | Propósito / Descripción |
+| Account / State | Seeds | Purpose / Description |
 | :--- | :--- | :--- |
-| **GlobalState** | `[b"global-state"]` | Estado maestro que almacena la configuración global (admin, YESHUA mint, USDC mint, USDT mint) y el estado de finalización de las rondas. |
-| **Stage** | `[b"stage", nombre_etapa.as_bytes()]` <br> *Ej: `[b"stage", b"seed"]`* | Contiene los límites, precios, tokens vendidos y direcciones de las bóvedas para una etapa específica (Seed, Private o Public). |
-| **InvestorRegistry** | `[b"investor-registry", stage_pda.key(), wallet_inversor.key()]` | Registra los tokens `$YESHUA` comprados por una wallet específica en una etapa específica (usado para exportar a Streamflow). |
-| **SolVault** | `[b"sol-vault", stage_pda.key()]` | PDA que actúa como la bóveda y custodia el balance en SOL/lamports recaudado en una etapa específica. |
+| **GlobalState** | `[b"global-state"]` | Master state storing global configuration (admin, YESHUA mint, USDC mint, USDT mint) and stage completion flags. |
+| **Stage** | `[b"stage", stage_name.as_bytes()]` <br> *e.g. `[b"stage", b"seed"]`* | Contains limits, prices, tokens sold, and vault addresses for a specific stage (Seed, Private, or Public). |
+| **InvestorRegistry** | `[b"investor-registry", stage_pda.key(), investor_wallet.key()]` | Records `$YESHUA` tokens purchased by a specific wallet in a specific stage (used for exporting to Streamflow). |
+| **SolVault** | `[b"sol-vault", stage_pda.key()]` | PDA acting as the vault holding SOL/lamports collected during a specific stage. |
 
-### 2. Mapa de Bóvedas de Tokens (Vaults)
+### 2. Token Vault Map
 
-Las bóvedas de stablecoins (USDC y USDT) de cada etapa son Cuentas de Tokens Asociadas (ATA) derivadas a partir de la PDA de la etapa (`Stage`). Esto garantiza que los fondos solo puedan transferirse mediante instrucciones firmadas por el programa.
+Stablecoin vaults (USDC and USDT) for each stage are Associated Token Accounts (ATAs) derived from the stage PDA (`Stage`). This guarantees funds can only be transferred via instructions signed by the program.
 
-*   **USDC Vault de la Etapa:** Cuenta de token asociada de la PDA de la etapa para la mint de USDC.
-*   **USDT Vault de la Etapa:** Cuenta de token asociada de la PDA de la etapa para la mint de USDT.
+*   **Stage USDC Vault:** Associated Token Account of stage PDA for USDC mint.
+*   **Stage USDT Vault:** Associated Token Account of stage PDA for USDT mint.
 
 ---
 
-### 3. Fetch y Comprobaciones en Cliente (JS/TS)
+### 3. Client Fetching & Checks (JS/TS)
 
-A continuación se muestra un ejemplo en TypeScript utilizando el SDK de **Anchor** para derivar las PDAs, hacer fetch de las cuentas y comprobar los balances tanto de SOL como de los tokens en las bóvedas:
+Below is an example in TypeScript using the **Anchor** SDK to derive PDAs, fetch accounts, and check SOL/token vault balances:
 
 ```typescript
 import * as anchor from "@coral-xyz/anchor";
@@ -256,66 +256,66 @@ async function verifyStageAndVaults(
 ) {
   const connection = program.provider.connection;
 
-  // 1. Derivar PDA de la Etapa (Stage)
+  // 1. Derive Stage PDA
   const [stagePda] = anchor.web3.PublicKey.findProgramAddressSync(
     [Buffer.from("stage"), Buffer.from(stageName)],
     program.programId
   );
 
-  // 2. Hacer fetch de los datos de la Etapa
+  // 2. Fetch Stage Account Data
   const stageData = await program.account.stage.fetch(stagePda);
-  console.log(`Etapa ${stageName.toUpperCase()} - Tokens Vendidos:`, stageData.tokensSold.toString());
+  console.log(`Stage ${stageName.toUpperCase()} - Tokens Sold:`, stageData.tokensSold.toString());
 
-  // 3. Derivar Bóvedas de USDC y USDT (ATAs del Stage PDA)
+  // 3. Derive USDC and USDT Vaults (ATAs of Stage PDA)
   const stageUsdcVault = getAssociatedTokenAddressSync(usdcMint, stagePda, true);
   const stageUsdtVault = getAssociatedTokenAddressSync(usdtMint, stagePda, true);
 
-  // 4. Derivar Bóveda de SOL (PDA)
+  // 4. Derive SOL Vault (PDA)
   const [solVaultPda] = anchor.web3.PublicKey.findProgramAddressSync(
     [Buffer.from("sol-vault"), stagePda.toBuffer()],
     program.programId
   );
 
-  // 5. Comprobar saldos de stablecoins (USDC/USDT)
+  // 5. Check Stablecoin Balances (USDC/USDT)
   const usdcBalanceInfo = await connection.getTokenAccountBalance(stageUsdcVault);
   const usdtBalanceInfo = await connection.getTokenAccountBalance(stageUsdtVault);
-  console.log(`Balance USDC en Bóveda: $${Number(usdcBalanceInfo.value.amount) / 1e6}`);
-  console.log(`Balance USDT en Bóveda: $${Number(usdtBalanceInfo.value.amount) / 1e6}`);
+  console.log(`USDC Vault Balance: $${Number(usdcBalanceInfo.value.amount) / 1e6}`);
+  console.log(`USDT Vault Balance: $${Number(usdtBalanceInfo.value.amount) / 1e6}`);
 
-  // 6. Comprobar saldo de SOL (en lamports)
+  // 6. Check SOL Balance (in lamports)
   const solLamports = await connection.getBalance(solVaultPda);
-  const rentExemptLimit = 1176240; // Renta mínima exenta de SolVault
-  const solAcumulado = solLamports > rentExemptLimit ? (solLamports - rentExemptLimit) / anchor.web3.LAMPORTS_PER_SOL : 0;
-  console.log(`Balance SOL acumulado disponible para retirar: ${solAcumulado} SOL`);
+  const rentExemptLimit = 1176240; // SolVault minimum rent-exempt limit
+  const solAccumulated = solLamports > rentExemptLimit ? (solLamports - rentExemptLimit) / anchor.web3.LAMPORTS_PER_SOL : 0;
+  console.log(`Available withdrawable SOL balance: ${solAccumulated} SOL`);
 
-  // 7. Validar consistencia on-chain
+  // 7. Validate On-Chain Consistency
   if (stageData.usdcVault.toBase58() !== stageUsdcVault.toBase58() ||
       stageData.usdtVault.toBase58() !== stageUsdtVault.toBase58() ||
       stageData.solVault.toBase58() !== solVaultPda.toBase58()) {
-    throw new Error("⚠️ Alerta de inconsistencia: ¡Las direcciones de las bóvedas no coinciden con las registradas!");
+    throw new Error("⚠️ Inconsistency Alert: Vault addresses do not match registered records!");
   }
   
-  console.log("✅ Verificaciones completadas exitosamente.");
+  console.log("✅ Verifications completed successfully.");
 }
 ```
 
 ---
 
-## 📋 Exportación de Datos para Vesting (Streamflow)
+## 📋 Data Export for Vesting (Streamflow)
 
-Para facilitar la creación masiva del vesting lineal en **Streamflow** de forma manual o programática, el programa registra los tokens comprados por cada wallet en una PDA de registro única por inversor y por ronda (etapa).
+To facilitate bulk linear vesting creation on **Streamflow** manually or programmatically, the program records tokens bought per wallet in a unique registry PDA per investor per round (stage).
 
-### Estructura de la PDA `InvestorRegistry`
-* **Semillas (Seeds):** `[b"investor-registry", stage_pda.key(), wallet_del_inversor.key()]`
-* **Campos:**
-  * `investor` (Pubkey): Clave pública de la wallet del comprador.
-  * `stage` (Pubkey): Dirección de la ronda en la que invirtió.
-  * `tokens_bought` (u64): Cantidad de tokens comprados en esta etapa específica (con 9 decimales).
-  * `bump` (u8): El factor de desvío de la PDA.
+### Structure of `InvestorRegistry` PDA
+* **Seeds:** `[b"investor-registry", stage_pda.key(), investor_wallet.key()]`
+* **Fields:**
+  * `investor` (Pubkey): Buyer wallet public key.
+  * `stage` (Pubkey): Stage address invested in.
+  * `tokens_bought` (u64): Amount of tokens purchased in this stage (with 9 decimals).
+  * `bump` (u8): PDA bump seed.
 
-### ¿Cómo hacer Fetch de todos los inversores en JavaScript / TypeScript?
+### Fetching All Investors in JavaScript / TypeScript
 
-Puedes obtener todas las PDAs de registro creadas en la blockchain en un solo array estructurado de objetos ejecutando el siguiente fragmento en tu frontend o script de Node.js usando el SDK de Anchor:
+You can fetch all registry PDAs created on-chain in a clean array of objects using Anchor SDK:
 
 ```typescript
 import * as anchor from "@coral-xyz/anchor";
@@ -323,18 +323,18 @@ import { Program } from "@coral-xyz/anchor";
 import { YeshuaEscrowProgram } from "./target/types/yeshua_escrow_program";
 
 async function exportInvestorsForVesting(program: Program<YeshuaEscrowProgram>) {
-  // 1. Obtener todas las cuentas de tipo InvestorRegistry creadas en el contrato
+  // 1. Fetch all InvestorRegistry accounts created in contract
   const investorRegistries = await program.account.investorRegistry.all();
 
-  // 2. Mapear los datos a un array limpio estructurado
+  // 2. Map data to clean structured array
   const investorsList = investorRegistries.map((item) => ({
     wallet: item.account.investor.toBase58(),
-    stage: item.account.stage.toBase58(), // Identifica a qué ronda pertenece
-    tokens_raw: item.account.tokensBought.toString(), // en u64 con 9 decimales (para Streamflow CSV o API)
-    tokens_formatted: Number(item.account.tokensBought.toString()) / 1e9 // Formateado a valor decimal normal
+    stage: item.account.stage.toBase58(), // Identifies stage
+    tokens_raw: item.account.tokensBought.toString(), // u64 with 9 decimals (for Streamflow CSV or API)
+    tokens_formatted: Number(item.account.tokensBought.toString()) / 1e9 // Formatted decimal value
   }));
 
-  console.log("Listado de inversores exportable para Streamflow:");
+  console.log("Exportable investor list for Streamflow:");
   console.log(JSON.stringify(investorsList, null, 2));
 
   return investorsList;
@@ -342,92 +342,90 @@ async function exportInvestorsForVesting(program: Program<YeshuaEscrowProgram>) 
 ```
 
 > [!TIP]
-> Streamflow permite la importación masiva de vestings mediante archivos **CSV**. Puedes exportar este array directamente a formato CSV con columnas `wallet` y `tokens` para cargarlo instantáneamente en la interfaz dApp de Streamflow de manera manual o automatizada.
+> Streamflow supports bulk vesting imports via **CSV** files. You can export this array directly to CSV format with `wallet` and `tokens` columns for immediate upload into Streamflow dApp UI.
 
-### 🛡️ Mecanismo de Vesting NFT en Streamflow
-Al crearse un contrato de vesting en Streamflow (utilizando la lista de inversores exportada de la preventa):
-1. **Representación On-Chain:** Streamflow acuña automáticamente un **Vesting NFT** para cada inversor y lo deposita en su billetera.
-2. **Consulta en Tiempo Real:** El inversor puede visualizar e interactuar con su flujo de liberación de tokens directamente desde el dashboard de Streamflow.
-3. **Reclamos directos:** El poseedor del NFT reclama sus tokens desbloqueados en caliente.
-4. **Transferibilidad:** Según la configuración seleccionada al crear el vesting, el NFT puede ser transferible (permitiendo ceder el derecho a los tokens bloqueados restantes) o no transferible (vinculado permanentemente al inversor original).
+### 🛡️ Streamflow Vesting NFT Mechanism
+When a vesting contract is created on Streamflow:
+1. **On-Chain Representation:** Streamflow automatically mints a **Vesting NFT** for each investor into their wallet.
+2. **Real-Time View:** Investors view and manage release streams directly from Streamflow dashboard.
+3. **Direct Claims:** NFT holder claims unlocked tokens on demand.
+4. **Transferability:** Depending on configuration, NFTs can be transferable or non-transferable.
 
-### 💻 Ejecución del Script de Consulta en Terminal
+### 💻 Command-Line Script Execution
 
-Hemos creado un script ejecutable listo para usar que realiza esta consulta directamente desde tu terminal conectándose al validador local de Solana:
+We provide a ready-to-run execution script connecting to local validator:
 
 * **Script:** [getInvestorRegistry.ts](./yeshua-escrow-program/scripts/getInvestorRegistry.ts)
-* **Comando de ejecución:**
+* **Execution Command:**
   ```bash
   npx ts-node scripts/getInvestorRegistry.ts
   ```
 
-Este script imprimirá una tabla estructurada por consola mostrando las direcciones de las PDAs del registro, las billeteras de los inversores, las etapas en las que invirtieron y el total de tokens correspondientes de forma clara.
+This script prints a structured table showing registry PDA addresses, investor wallets, invested stages, and total tokens.
 
 ---
 
-## 🚀 Guía de Despliegue a Producción (Mainnet)
+## 🚀 Production Deployment Guide (Mainnet)
 
-Para desplegar de forma segura el programa de preventa en la red principal (Mainnet-Beta), es crucial seguir los siguientes pasos técnicos para evitar fallos de seguridad y vulnerabilidades:
+To deploy presale program safely to Mainnet-Beta:
 
-### 1. Validar la Seguridad del Oráculo (Pyth)
-*   **Estado Actual:** En el código actual, la constante `MAXIMUM_AGE` en [buy.rs](./yeshua-escrow-program/programs/yeshua-escrow-program/src/instructions/buy.rs) ya se encuentra establecida en su límite seguro de **60 segundos** para producción:
+### 1. Validate Oracle Security (Pyth)
+*   **Current State:** `MAXIMUM_AGE` in [buy.rs](./yeshua-escrow-program/programs/yeshua-escrow-program/src/instructions/buy.rs) is set to **60 seconds**:
     ```rust
-    pub const MAXIMUM_AGE: u64 = 60; // 1 minuto en producción
+    pub const MAXIMUM_AGE: u64 = 60; // 1 minute in production
     ```
-*   *Nota: Asegúrate de mantener este valor de 60 o 120 segundos para prevenir exploits de latencia o arbitraje de precios por oráculos desactualizados en Mainnet.*
+*   *Note: Maintain this 60 or 120 second limit to prevent stale oracle latency/arbitrage exploits.*
 
-### 2. Generar y Configurar un Nuevo Program ID
-Para cada despliegue oficial o nueva instancia:
-1.  Genera una nueva llave para el programa:
+### 2. Generate and Configure New Program ID
+1.  Generate new program keypair:
     ```bash
     solana-keygen new -o target/deploy/yeshua_escrow_program-keypair.json
     ```
-2.  Obtén la dirección pública de la llave generada (este será tu nuevo Program ID):
+2.  Get public key (new Program ID):
     ```bash
     solana address -k target/deploy/yeshua_escrow_program-keypair.json
     ```
-3.  Actualiza el Program ID en:
-    *   `programs/yeshua-escrow-program/src/lib.rs` en la macro `declare_id!("TU_NUEVO_PROGRAM_ID");`.
-    *   `Anchor.toml` bajo la sección del cluster correspondiente (ej. `[programs.mainnet]`).
-4.  Opcionalmente, sincroniza las claves en los archivos Rust de forma automática ejecutando:
+3.  Update Program ID in:
+    *   `programs/yeshua-escrow-program/src/lib.rs` macro `declare_id!("YOUR_NEW_PROGRAM_ID");`.
+    *   `Anchor.toml` under target cluster section (e.g. `[programs.mainnet]`).
+4.  Optionally sync keys automatically:
     ```bash
     anchor keys sync
     ```
 
-### 3. Compilar y Desplegar
+### 3. Build and Deploy
 
-#### Opción A: Despliegue Estándar (CLI)
-1.  Compila el contrato en modo verifiable para permitir la verificación pública del código en Solana:
+#### Option A: Standard CLI Deployment
+1.  Build verifiable binary:
     ```bash
     anchor build --verifiable
     ```
-2.  Despliega el programa en la red seleccionada usando tu llave de autoridad de despliegue:
+2.  Deploy to selected network using authority keypair:
     ```bash
     anchor deploy --provider.cluster mainnet --program-keypair target/deploy/yeshua_escrow_program-keypair.json
     ```
 
-#### Opción B: Despliegue con Surfpool (Declarativo / IaC)
-Este repositorio cuenta con soporte nativo para **Surfpool**. Si prefieres automatizar el despliegue usando runbooks:
-1.  Asegúrate de tener instalado Surfpool en tu sistema (`snap install surfpool` o `brew install txtx/taps/surfpool`).
-2.  Modifica las llaves del firmante y del pagador en `runbooks/deployment/signers.mainnet.tx`.
-3.  Ejecuta el runbook de despliegue declarativo:
+#### Option B: Declarative Surfpool Deployment (IaC)
+1.  Ensure Surfpool is installed (`snap install surfpool` or `brew install txtx/taps/surfpool`).
+2.  Update signer & payer keys in `runbooks/deployment/signers.mainnet.tx`.
+3.  Execute deployment runbook:
     ```bash
     surfpool run deployment --environment mainnet
     ```
 
-### 4. Inicialización Inmediata (Protección Anti Front-running)
-*   **Acción obligatoria:** Inmediatamente después de desplegar el código on-chain, ejecuta la transacción `init_global` para inicializar el estado del contrato y vincular la dirección del Administrador oficial (Multisig).
-    *Si omites este paso inmediato, un tercero podría inicializar el contrato con su propia wallet como admin.*
+### 4. Immediate Initialization (Anti Front-running Protection)
+*   **Mandatory action:** Immediately post-deployment, execute `init_global` transaction to initialize contract state and bind official Admin multisig.
+    *If omitted, a third party could initialize the contract with their wallet as admin.*
 
-### 5. Configuración de Whitelists en el Transfer Hook del Token `$YESHUA`
-*   El token `$YESHUA` (Token-2022) implementa un límite máximo de posesión (Wallet Cap del 2% del supply).
-*   Aunque el Escrow no resguarda tokens `$YESHUA` (los registra en `InvestorRegistry` y se envían a Streamflow), asegúrate de agregar las direcciones del **Staking Contract** (bóvedas de staking) y de las PDAs / contratos de **Streamflow (Vesting)** en la lista blanca de exenciones del *Transfer Hook* del token `$YESHUA` para evitar que las transferencias masivas se bloqueen.
+### 5. Whitelist Setup in `$YESHUA` Token Transfer Hook
+*   The `$YESHUA` token (Token-2022) enforces a 2% supply Wallet Cap.
+*   Ensure **Staking Contract** vaults and **Streamflow Vesting** PDAs/contracts are added to `$YESHUA` Transfer Hook exemption list to prevent transfer blocks.
 
 ---
 
-## 🔒 Estándares de Seguridad Aplicados
+## 🔒 Applied Security Standards
 
-1. **Aislamiento mediante PDAs:** Toda bóveda de fondos es una cuenta asociada a la PDA de su respectiva etapa. Ningún fondo es custodiado en wallets personales directas de la administración durante la venta.
-2. **Checked Math:** Todas las multiplicaciones y divisiones para calcular la cantidad de tokens a comprar están protegidas con operadores checked de Rust (`checked_mul`, `checked_div`, `checked_add`), evitando desbordamientos aritméticos (*overflows* / *underflows*).
-3. **Validación de Firmas:** Las acciones administrativas requieren la firma de la clave definida en `GlobalState.admin` y son validadas en tiempo de ejecución por Anchor mediante restricciones de cuenta `#[account(constraint = ...)]`.
-4. **Validación de Mints y Propietarios:** Los inputs de tokens de los inversores pasan por estrictas validaciones para confirmar que el Mint coincide con USDC/USDT oficial y el owner coincide con el Signer de la transacción, mitigando ataques de suplantación.
+1. **PDA Isolation:** All funding vaults are associated accounts of stage PDAs. No funds are stored in personal admin wallets.
+2. **Checked Math:** All arithmetic uses Rust checked math (`checked_mul`, `checked_div`, `checked_add`) to prevent overflow/underflow exploits.
+3. **Signature Validation:** Admin operations require `GlobalState.admin` signature and are validated at runtime via `#[account(constraint = ...)]`.
+4. **Mint & Owner Checks:** Payment tokens strictly validate Mint match with official USDC/USDT and owner match with transaction Signer.

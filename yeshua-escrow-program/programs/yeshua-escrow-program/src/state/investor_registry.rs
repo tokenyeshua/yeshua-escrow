@@ -2,13 +2,13 @@ use anchor_lang::prelude::*;
 
 #[account]
 pub struct InvestorRegistry {
-    /// Wallet del inversor
+    /// Investor wallet address
     pub investor: Pubkey,
-    /// Etapa de la compra (seed, private, public)
+    /// Stage of purchase (seed, private, public)
     pub stage: Pubkey,
-    /// Cantidad total de tokens comprados en esta ronda
+    /// Total amount of tokens bought in this stage
     pub tokens_bought: u64,
-    /// Bump de la PDA
+    /// PDA bump
     pub bump: u8,
 }
 
