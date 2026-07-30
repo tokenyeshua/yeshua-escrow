@@ -602,65 +602,6 @@ pub fn buy_public_sol(ctx: Context<BuyPublicSol>, tokens_to_buy: u64) -> Result<
     Ok(())
 }
 
-/// Helper para calcular el valor de SOL en USD con 6 decimales utilizando Pyth Price Feed
-pub fn get_sol_value_in_usd(amount_lamports: u64, price: i64, exponent: i32) -> Result<u64> {
-    require!(price > 0, ErrorCode::MathOverflow);
-    let price_u128 = price as u128;
-    let amount_lamports_u128 = amount_lamports as u128;
-
-    let power = 3_i32.checked_sub(exponent).ok_or(ErrorCode::MathOverflow)?;
-    require!(power >= 0, ErrorCode::MathOverflow);
-
-    let divisor = 10_u128
-        .checked_pow(power as u32)
-        .ok_or(ErrorCode::MathOverflow)?;
-
-    let usd_value_u128 = amount_lamports_u128
-        .checked_mul(price_u128)
-        .ok_or(ErrorCode::MathOverflow)?
-        .checked_div(divisor)
-        .ok_or(ErrorCode::MathOverflow)?;
-
-    let usd_value = u64::try_from(usd_value_u128).map_err(|_| ErrorCode::MathOverflow)?;
-
-    let sol_price_usd_6_dec_u128 = if exponent < 0 {
-        let decimals = exponent.unsigned_abs();
-        if decimals > 6 {
-            let divisor_pow = decimals.checked_sub(6).ok_or(ErrorCode::MathOverflow)?;
-            let price_divisor = 10_u128
-                .checked_pow(divisor_pow)
-                .ok_or(ErrorCode::MathOverflow)?;
-            price_u128
-                .checked_div(price_divisor)
-                .ok_or(ErrorCode::MathOverflow)?
-        } else if decimals < 6 {
-            let multiplier_pow = 6_u32.checked_sub(decimals).ok_or(ErrorCode::MathOverflow)?;
-            let price_multiplier = 10_u128
-                .checked_pow(multiplier_pow)
-                .ok_or(ErrorCode::MathOverflow)?;
-            price_u128
-                .checked_mul(price_multiplier)
-                .ok_or(ErrorCode::MathOverflow)?
-        } else {
-            price_u128
-        }
-    } else {
-        let multiplier_pow = 6_i32.checked_add(exponent).ok_or(ErrorCode::MathOverflow)?;
-        let price_multiplier = 10_u128
-            .checked_pow(multiplier_pow as u32)
-            .ok_or(ErrorCode::MathOverflow)?;
-        price_u128
-            .checked_mul(price_multiplier)
-            .ok_or(ErrorCode::MathOverflow)?
-    };
-    let sol_price_usd_6_dec =
-        u64::try_from(sol_price_usd_6_dec_u128).map_err(|_| ErrorCode::MathOverflow)?;
-
-    msg!("SOL/USD Price (6 decimals): {}", sol_price_usd_6_dec);
-    msg!("Total USD Value (6 decimals): {}", usd_value);
-    Ok(usd_value)
-}
-
 /// Helper para calcular la cantidad de lamports necesaria a partir de un valor en USD con 6 decimales utilizando Pyth Price Feed
 pub fn get_lamports_from_usd_value(usd_value: u64, price: i64, exponent: i32) -> Result<u64> {
     require!(price > 0, ErrorCode::MathOverflow);
