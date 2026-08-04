@@ -195,6 +195,7 @@ fn purchase_tokens<'info>(
     // 7. If tokens are sold out, mark stage as finished
     if stage.tokens_sold >= stage.allocated_tokens {
         stage.finished = true;
+        stage.active = false;
     }
 
     // 8. Update/Initialize investor registry
@@ -709,6 +710,7 @@ fn purchase_tokens_sol<'info>(
     // 9. If tokens are sold out, mark stage as finished
     if stage.tokens_sold >= stage.allocated_tokens {
         stage.finished = true;
+        stage.active = false;
     }
 
     // 10. Update/Initialize investor registry
