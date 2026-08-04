@@ -2,6 +2,8 @@ use anchor_lang::prelude::*;
 use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
+use crate::constants::ADMIN_PUBKEY;
+use crate::errors::ErrorCode;
 use crate::state::*;
 
 pub fn init_global(ctx: Context<InitGlobal>) -> Result<()> {
@@ -82,7 +84,10 @@ pub fn init_global(ctx: Context<InitGlobal>) -> Result<()> {
 
 #[derive(Accounts)]
 pub struct InitGlobal<'info> {
-    #[account(mut)]
+    #[account(
+        mut,
+        address = ADMIN_PUBKEY @ ErrorCode::UnauthorizedAdmin
+    )]
     pub admin: Signer<'info>,
 
     #[account(

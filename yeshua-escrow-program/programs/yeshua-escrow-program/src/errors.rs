@@ -28,4 +28,6 @@ pub enum ErrorCode {
     StageNotFinished,
     #[msg("Oracle confidence interval is too wide.")]
     OracleConfidenceTooWide,
+    #[msg("Only authorized admin can perform this action.")]
+    UnauthorizedAdmin,
 }
