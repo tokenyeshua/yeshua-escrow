@@ -267,25 +267,25 @@ describe("yeshua-escrow-program", () => {
       try {
         const bal = await provider.connection.getBalance(investor.publicKey);
         investorBalance = bal / anchor.web3.LAMPORTS_PER_SOL;
-      } catch {}
+      } catch { }
 
       try {
         const bal = await provider.connection.getBalance(activeVault);
         vaultBalance = bal / anchor.web3.LAMPORTS_PER_SOL;
-      } catch {}
+      } catch { }
     } else {
       try {
         const ata = tokenName === "USDC" ? investorUsdcAta : investorUsdtAta;
         const res = await provider.connection.getTokenAccountBalance(ata);
         investorBalance = Number(res.value.amount) / 1_000_000;
-      } catch {}
+      } catch { }
 
       try {
         const res = await provider.connection.getTokenAccountBalance(
           activeVault
         );
         vaultBalance = Number(res.value.amount) / 1_000_000;
-      } catch {}
+      } catch { }
     }
 
     const transferStr =
@@ -688,7 +688,6 @@ describe("yeshua-escrow-program", () => {
       seedStageBefore.tokensSold
     );
 
-    // Make purchases of 5,000,000 tokens (equivalent to $10,000 USD) and final residue
     const blockTokens = new anchor.BN(5_000_000).mul(new anchor.BN(1e9));
     let totalTokensBought = new anchor.BN(0);
     while (totalTokensBought.add(blockTokens).lt(remainingTokens)) {
@@ -708,7 +707,6 @@ describe("yeshua-escrow-program", () => {
         .signers([investor])
         .rpc();
       totalTokensBought = totalTokensBought.add(blockTokens);
-      await new Promise((resolve) => setTimeout(resolve, 1500));
     }
 
     // Buy remaining residue
@@ -992,7 +990,6 @@ describe("yeshua-escrow-program", () => {
       privateStageBefore.tokensSold
     );
 
-    // Make purchases of 2,500,000 tokens (equivalent to $10,000 USD) and final residue
     const blockTokens = new anchor.BN(2_500_000).mul(new anchor.BN(1e9));
     let totalTokensBought = new anchor.BN(0);
     while (totalTokensBought.add(blockTokens).lt(remainingTokens)) {
@@ -1012,7 +1009,6 @@ describe("yeshua-escrow-program", () => {
         .signers([investor])
         .rpc();
       totalTokensBought = totalTokensBought.add(blockTokens);
-      await new Promise((resolve) => setTimeout(resolve, 1500));
     }
 
     // Buy remaining residue
@@ -1354,7 +1350,7 @@ describe("yeshua-escrow-program", () => {
         usdcMint,
         admin.publicKey
       );
-    } catch {}
+    } catch { }
 
     try {
       await program.methods
@@ -1398,7 +1394,7 @@ describe("yeshua-escrow-program", () => {
         usdcMint,
         admin.publicKey
       );
-    } catch {}
+    } catch { }
 
     const adminUsdcBalBefore = await provider.connection.getTokenAccountBalance(
       adminUsdcAta
@@ -1430,7 +1426,7 @@ describe("yeshua-escrow-program", () => {
     expect(Number(seedUsdcBalAfter.value.amount)).to.equal(0);
     expect(
       Number(adminUsdcBalAfter.value.amount) -
-        Number(adminUsdcBalBefore.value.amount)
+      Number(adminUsdcBalBefore.value.amount)
     ).to.equal(Number(withdrawAmount));
   });
 
@@ -1451,7 +1447,6 @@ describe("yeshua-escrow-program", () => {
       publicStageBefore.tokensSold
     );
 
-    // Make purchases of 800,000 tokens (below maximum of $5,000) and final residue
     const blockTokens = new anchor.BN(800_000).mul(new anchor.BN(1e9));
     let totalTokensBought = new anchor.BN(0);
     while (totalTokensBought.add(blockTokens).lt(remainingTokens)) {
@@ -1471,7 +1466,6 @@ describe("yeshua-escrow-program", () => {
         .signers([investor])
         .rpc();
       totalTokensBought = totalTokensBought.add(blockTokens);
-      await new Promise((resolve) => setTimeout(resolve, 100));
     }
 
     // Buy remaining residue
@@ -1518,7 +1512,7 @@ describe("yeshua-escrow-program", () => {
         usdcMint,
         admin.publicKey
       );
-    } catch {}
+    } catch { }
 
     const adminUsdcBalBefore = await provider.connection.getTokenAccountBalance(
       adminUsdcAta
@@ -1550,7 +1544,7 @@ describe("yeshua-escrow-program", () => {
     expect(Number(publicUsdcBalAfter.value.amount)).to.equal(0);
     expect(
       Number(adminUsdcBalAfter.value.amount) -
-        Number(adminUsdcBalBefore.value.amount)
+      Number(adminUsdcBalBefore.value.amount)
     ).to.equal(Number(withdrawAmount));
   });
 
@@ -1572,7 +1566,7 @@ describe("yeshua-escrow-program", () => {
         usdcMint,
         admin.publicKey
       );
-    } catch {}
+    } catch { }
     try {
       await createAssociatedTokenAccount(
         provider.connection,
@@ -1580,7 +1574,7 @@ describe("yeshua-escrow-program", () => {
         usdtMint,
         admin.publicKey
       );
-    } catch {}
+    } catch { }
 
     const stages = [
       {

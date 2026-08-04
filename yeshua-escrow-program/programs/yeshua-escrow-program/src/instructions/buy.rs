@@ -7,6 +7,7 @@ use crate::state::*;
 
 pub const FEED_ID: &str = "0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d";
 pub const MAXIMUM_AGE: u64 = 60; // 1 minute
+pub const MAX_CONF_BPS: u128 = 500; // 5% maximum confidence interval width
 
 /// Buy tokens in the Seed stage with USDC
 pub fn buy_seed_usdc(ctx: Context<BuySeedUsdc>, tokens_to_buy: u64) -> Result<()> {
@@ -665,6 +666,15 @@ fn purchase_tokens_sol<'info>(
     // 4. Fetch SOL/USD price from Pyth Network
     let feed_id = get_feed_id_from_hex(FEED_ID)?;
     let price = price_update.get_price_no_older_than(&Clock::get()?, MAXIMUM_AGE, &feed_id)?;
+
+    require!(price.price > 0, ErrorCode::MathOverflow);
+
+    let conf_bps = (price.conf as u128)
+        .checked_mul(10_000)
+        .ok_or(ErrorCode::MathOverflow)?
+        .checked_div(price.price.unsigned_abs() as u128)
+        .ok_or(ErrorCode::MathOverflow)?;
+    require!(conf_bps <= MAX_CONF_BPS, ErrorCode::OracleConfidenceTooWide);
 
     // 5. Convert amount_payment_usd to lamports
     let amount_lamports =

@@ -26,4 +26,6 @@ pub enum ErrorCode {
     Unauthorized,
     #[msg("The presale stage has not finished yet.")]
     StageNotFinished,
+    #[msg("Oracle confidence interval is too wide.")]
+    OracleConfidenceTooWide,
 }
