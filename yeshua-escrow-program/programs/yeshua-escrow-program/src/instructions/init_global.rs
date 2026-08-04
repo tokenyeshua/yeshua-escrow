@@ -128,8 +128,11 @@ pub struct InitGlobal<'info> {
     pub public_stage: Box<Account<'info, Stage>>,
 
     // Token mints
+    #[account(constraint = yeshua_mint.decimals == 9 @ ErrorCode::InvalidMint)]
     pub yeshua_mint: Box<Account<'info, Mint>>,
+    #[account(constraint = usdc_mint.decimals == 6 @ ErrorCode::InvalidMint)]
     pub usdc_mint: Box<Account<'info, Mint>>,
+    #[account(constraint = usdt_mint.decimals == 6 @ ErrorCode::InvalidMint)]
     pub usdt_mint: Box<Account<'info, Mint>>,
 
     // USDC and USDT vaults associated with Seed stage
