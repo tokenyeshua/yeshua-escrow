@@ -609,6 +609,139 @@ describe("yeshua-escrow-program", () => {
     );
   });
 
+  it("Successfully allows buying exactly the maximum_buy_usd on Seed stage with USDC", async () => {
+    // maximum_buy_usd is $25,000
+    // $25,000 / $0.002 = 12,500,000 tokens
+    const maxBuyer = Keypair.generate();
+
+    // Transfer SOL to maxBuyer for fees
+    const transferSolTx = new anchor.web3.Transaction().add(
+      SystemProgram.transfer({
+        fromPubkey: admin.publicKey,
+        toPubkey: maxBuyer.publicKey,
+        lamports: 0.05 * anchor.web3.LAMPORTS_PER_SOL,
+      })
+    );
+    await provider.sendAndConfirm(transferSolTx, [admin]);
+
+    // Create USDC ATA and mint $25,000 USDC
+    const maxBuyerUsdcAta = await createAssociatedTokenAccount(
+      provider.connection,
+      admin,
+      usdcMint,
+      maxBuyer.publicKey
+    );
+    await mintTo(
+      provider.connection,
+      admin,
+      usdcMint,
+      maxBuyerUsdcAta,
+      admin,
+      25_000 * 1_000_000
+    );
+
+    // Derive investor registry for maxBuyer
+    const [maxBuyerSeedRegistryPda] = PublicKey.findProgramAddressSync(
+      [
+        Buffer.from("investor-registry"),
+        seedStagePda.toBuffer(),
+        maxBuyer.publicKey.toBuffer(),
+      ],
+      program.programId
+    );
+
+    const tokensToBuy = new anchor.BN(12_500_000).mul(new anchor.BN(1e9));
+
+    const tx = await program.methods
+      .buySeedUsdc(tokensToBuy)
+      .accounts({
+        investor: maxBuyer.publicKey,
+        globalState: globalStatePda,
+        stage: seedStagePda,
+        stageUsdcVault: seedUsdcVault,
+        investorUsdcAta: maxBuyerUsdcAta,
+        investorRegistry: maxBuyerSeedRegistryPda,
+        usdcMint: usdcMint,
+        tokenProgram: TOKEN_PROGRAM_ID,
+        systemProgram: SystemProgram.programId,
+      })
+      .signers([maxBuyer])
+      .rpc();
+
+    console.log("buySeedUsdc (maximum) transaction signature:", tx);
+
+    // Verify balances
+    const maxBuyerUsdcBalance = await provider.connection.getTokenAccountBalance(maxBuyerUsdcAta);
+    expect(Number(maxBuyerUsdcBalance.value.amount)).to.equal(0);
+
+    const investorRegistry = await program.account.investorRegistry.fetch(
+      maxBuyerSeedRegistryPda
+    );
+    expect(investorRegistry.tokensBought.toString()).to.equal(
+      tokensToBuy.toString()
+    );
+  });
+
+  it("Successfully allows buying exactly the maximum_buy_usd on Seed stage with SOL", async () => {
+    // maximum_buy_usd is $25,000
+    // Get SOL price to know how much SOL to send to maxBuyer
+    const { price, exponent } = await getSolPriceFeedVal();
+    const solPriceUsd = price / 10 ** Math.abs(exponent);
+
+    const usdAmount = 25000;
+    const amountLamportsVal = (usdAmount / solPriceUsd) * anchor.web3.LAMPORTS_PER_SOL;
+    const amountLamports = new anchor.BN(Math.ceil(amountLamportsVal));
+
+    const maxBuyer = Keypair.generate();
+
+    // Transfer SOL to maxBuyer (including enough for the buy + fees)
+    const transferSolTx = new anchor.web3.Transaction().add(
+      SystemProgram.transfer({
+        fromPubkey: admin.publicKey,
+        toPubkey: maxBuyer.publicKey,
+        lamports: amountLamports.toNumber() + 0.1 * anchor.web3.LAMPORTS_PER_SOL,
+      })
+    );
+    await provider.sendAndConfirm(transferSolTx, [admin]);
+
+    // Derive investor registry for maxBuyer
+    const [maxBuyerSeedRegistryPda] = PublicKey.findProgramAddressSync(
+      [
+        Buffer.from("investor-registry"),
+        seedStagePda.toBuffer(),
+        maxBuyer.publicKey.toBuffer(),
+      ],
+      program.programId
+    );
+
+    // Tokens to buy for $25k is exactly 12,500,000 YESHUA (since price is $0.002)
+    const tokensToBuy = new anchor.BN(12_500_000).mul(new anchor.BN(1e9));
+
+    const tx = await program.methods
+      .buySeedSol(tokensToBuy)
+      .accounts({
+        investor: maxBuyer.publicKey,
+        globalState: globalStatePda,
+        stage: seedStagePda,
+        solVault: seedSolVault,
+        investorRegistry: maxBuyerSeedRegistryPda,
+        priceUpdate: pythPriceUpdateAccount,
+        systemProgram: SystemProgram.programId,
+      })
+      .signers([maxBuyer])
+      .rpc();
+
+    console.log("buySeedSol (maximum) transaction signature:", tx);
+
+    // Verify registry
+    const investorRegistry = await program.account.investorRegistry.fetch(
+      maxBuyerSeedRegistryPda
+    );
+    expect(investorRegistry.tokensBought.toString()).to.equal(
+      tokensToBuy.toString()
+    );
+  });
+
   it("Fails when buying tokens below the stage's minimum allowed amount", async () => {
     // Amount: $500 USDC (minimum is $1,000)
     // $500 / $0.002 = 250,000 tokens

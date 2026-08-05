@@ -7,7 +7,7 @@ use crate::state::*;
 
 pub const FEED_ID: &str = "0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d";
 pub const MAXIMUM_AGE: u64 = 60; // 1 minute
-pub const MAX_CONF_BPS: u128 = 500; // 5% maximum confidence interval width
+pub const MAX_CONF_BPS: u128 = 300; // 3% maximum confidence interval width
 
 /// Buy tokens in the Seed stage with USDC
 pub fn buy_seed_usdc(ctx: Context<BuySeedUsdc>, tokens_to_buy: u64) -> Result<()> {
@@ -159,12 +159,11 @@ fn purchase_tokens<'info>(
     );
 
     // 3. Calculate amount of USDC/USDT to pay (with checked_math)
-    // amount_payment = (actual_tokens_to_buy * stage.price_usd) / 10^9
-    let amount_payment = actual_tokens_to_buy
-        .checked_mul(stage.price_usd)
+    let amount_payment = (actual_tokens_to_buy as u128)
+        .checked_mul(stage.price_usd as u128)
         .ok_or(ErrorCode::MathOverflow)?
         .checked_div(1_000_000_000)
-        .ok_or(ErrorCode::MathOverflow)?;
+        .ok_or(ErrorCode::MathOverflow)? as u64;
 
     // 4. Validate minimum and maximum buy limits
     require!(
@@ -657,12 +656,11 @@ fn purchase_tokens_sol<'info>(
     require!(actual_tokens_to_buy > 0, ErrorCode::BuyAmountTooLow);
 
     // 3. Calculate USD amount to pay (with checked_math)
-    // amount_payment_usd = (actual_tokens_to_buy * stage.price_usd) / 10^9
-    let amount_payment_usd = actual_tokens_to_buy
-        .checked_mul(stage.price_usd)
+    let amount_payment_usd = (actual_tokens_to_buy as u128)
+        .checked_mul(stage.price_usd as u128)
         .ok_or(ErrorCode::MathOverflow)?
         .checked_div(1_000_000_000)
-        .ok_or(ErrorCode::MathOverflow)?;
+        .ok_or(ErrorCode::MathOverflow)? as u64;
 
     // 4. Fetch SOL/USD price from Pyth Network
     let feed_id = get_feed_id_from_hex(FEED_ID)?;
