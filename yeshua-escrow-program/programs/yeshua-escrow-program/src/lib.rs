@@ -78,4 +78,9 @@ pub mod yeshua_escrow_program {
     pub fn withdraw_tokens(ctx: Context<WithdrawTokens>, amount: u64) -> Result<()> {
         instructions::withdraw_tokens(ctx, amount)
     }
+
+    /// Administrative function to manually finalize a stage
+    pub fn finalize_stage(ctx: Context<FinalizeStage>) -> Result<()> {
+        instructions::finalize_stage(ctx)
+    }
 }

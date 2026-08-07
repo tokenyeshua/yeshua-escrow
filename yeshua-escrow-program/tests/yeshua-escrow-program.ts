@@ -1818,4 +1818,87 @@ describe("yeshua-escrow-program", () => {
       "All funds from all stages were successfully withdrawn by admin."
     );
   });
+
+  it("Fails to manually finalize a stage when called by non-admin", async () => {
+    const nonAdmin = Keypair.generate();
+    // Airdrop some SOL to non-admin to pay transaction fees
+    const transferTx = new anchor.web3.Transaction().add(
+      SystemProgram.transfer({
+        fromPubkey: admin.publicKey,
+        toPubkey: nonAdmin.publicKey,
+        lamports: 0.01 * anchor.web3.LAMPORTS_PER_SOL,
+      })
+    );
+    await provider.sendAndConfirm(transferTx, [admin]);
+
+    console.log("finalizeStage (expect failure) accounts involved:");
+    console.log("  non-admin (signer):", nonAdmin.publicKey.toBase58());
+    console.log("  globalState (mut PDA):", globalStatePda.toBase58());
+    console.log("  stage (mut PDA):", publicStagePda.toBase58());
+
+    try {
+      await program.methods
+        .finalizeStage()
+        .accounts({
+          admin: nonAdmin.publicKey,
+          globalState: globalStatePda,
+          stage: publicStagePda,
+        })
+        .signers([nonAdmin])
+        .rpc();
+      expect.fail("Should have failed to finalize with non-admin signature");
+    } catch (err: any) {
+      expect(err.message).to.contain("You are not authorized to perform this administrative action.");
+    }
+  });
+
+  it("Successfully finalizes a stage when called by admin", async () => {
+    console.log("finalizeStage accounts involved:");
+    console.log("  admin (signer):", admin.publicKey.toBase58());
+    console.log("  globalState (mut PDA):", globalStatePda.toBase58());
+    console.log("  stage (mut PDA):", publicStagePda.toBase58());
+
+    const tx = await program.methods
+      .finalizeStage()
+      .accounts({
+        admin: admin.publicKey,
+        globalState: globalStatePda,
+        stage: publicStagePda,
+      })
+      .rpc();
+
+    console.log("finalizeStage transaction signature:", tx);
+
+    const stageState = await program.account.stage.fetch(publicStagePda);
+    expect(stageState.finished).to.be.true;
+    expect(stageState.active).to.be.false;
+
+    const globalState = await program.account.globalState.fetch(globalStatePda);
+    expect(globalState.publicFinished).to.be.true;
+
+    // Print final status tables for all stages
+    console.log("\n=================== FINAL STAGES STATUS TABLES ===================");
+    await printStatusTable(
+      "Seed Stage Final Status",
+      seedStagePda,
+      seedUsdcVault,
+      "USDC",
+      0
+    );
+    await printStatusTable(
+      "Private Stage Final Status",
+      privateStagePda,
+      privateUsdcVault,
+      "USDC",
+      0
+    );
+    await printStatusTable(
+      "Public Stage Final Status",
+      publicStagePda,
+      publicUsdcVault,
+      "USDC",
+      0
+    );
+    console.log("===================================================================\n");
+  });
 });

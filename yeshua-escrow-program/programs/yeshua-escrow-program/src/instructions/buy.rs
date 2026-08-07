@@ -191,8 +191,19 @@ fn purchase_tokens<'info>(
         .checked_add(actual_tokens_to_buy)
         .ok_or(ErrorCode::MathOverflow)?;
 
-    // 7. If tokens are sold out, mark stage as finished
-    if stage.tokens_sold >= stage.allocated_tokens {
+    // 7. If tokens are sold out or remaining allocation is economically unbuyable, mark stage as finished
+    let remaining_tokens = stage
+        .allocated_tokens
+        .checked_sub(stage.tokens_sold)
+        .unwrap_or(0);
+
+    let remaining_usd = (remaining_tokens as u128)
+        .checked_mul(stage.price_usd as u128)
+        .ok_or(ErrorCode::MathOverflow)?
+        .checked_div(1_000_000_000)
+        .ok_or(ErrorCode::MathOverflow)? as u64;
+
+    if remaining_tokens == 0 || remaining_usd < stage.minimum_buy_usd {
         stage.finished = true;
         stage.active = false;
     }
@@ -705,8 +716,19 @@ fn purchase_tokens_sol<'info>(
         .checked_add(actual_tokens_to_buy)
         .ok_or(ErrorCode::MathOverflow)?;
 
-    // 9. If tokens are sold out, mark stage as finished
-    if stage.tokens_sold >= stage.allocated_tokens {
+    // 9. If tokens are sold out or remaining allocation is economically unbuyable, mark stage as finished
+    let remaining_tokens = stage
+        .allocated_tokens
+        .checked_sub(stage.tokens_sold)
+        .unwrap_or(0);
+
+    let remaining_usd = (remaining_tokens as u128)
+        .checked_mul(stage.price_usd as u128)
+        .ok_or(ErrorCode::MathOverflow)?
+        .checked_div(1_000_000_000)
+        .ok_or(ErrorCode::MathOverflow)? as u64;
+
+    if remaining_tokens == 0 || remaining_usd < stage.minimum_buy_usd {
         stage.finished = true;
         stage.active = false;
     }

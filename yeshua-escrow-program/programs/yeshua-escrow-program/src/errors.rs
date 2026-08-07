@@ -30,4 +30,6 @@ pub enum ErrorCode {
     OracleConfidenceTooWide,
     #[msg("Only authorized admin can perform this action.")]
     UnauthorizedAdmin,
+    #[msg("The provided stage account does not match global state registration.")]
+    InvalidStage,
 }

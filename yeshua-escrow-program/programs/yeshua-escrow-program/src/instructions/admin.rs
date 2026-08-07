@@ -136,3 +136,47 @@ pub struct WithdrawTokens<'info> {
     pub associated_token_program: Program<'info, AssociatedToken>,
     pub system_program: Program<'info, System>,
 }
+
+/// Administrative function to manually finalize a stage if it won't sell out completely
+pub fn finalize_stage(ctx: Context<FinalizeStage>) -> Result<()> {
+    let stage = &mut ctx.accounts.stage;
+    let global_state = &mut ctx.accounts.global_state;
+
+    stage.finished = true;
+    stage.active = false;
+
+    if stage.key() == global_state.seed_stage {
+        global_state.seed_finished = true;
+        msg!("Seed stage manually finalized by admin!");
+    } else if stage.key() == global_state.private_stage {
+        global_state.private_finished = true;
+        msg!("Private stage manually finalized by admin!");
+    } else if stage.key() == global_state.public_stage {
+        global_state.public_finished = true;
+        msg!("Public stage manually finalized by admin!");
+    } else {
+        return Err(ErrorCode::InvalidStage.into());
+    }
+
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct FinalizeStage<'info> {
+    pub admin: Signer<'info>,
+
+    #[account(
+        mut,
+        seeds = [b"global-state"],
+        bump = global_state.bump,
+        constraint = global_state.admin == admin.key() @ ErrorCode::Unauthorized
+    )]
+    pub global_state: Box<Account<'info, GlobalState>>,
+
+    #[account(
+        mut,
+        seeds = [b"stage".as_ref(), stage.name.as_bytes()],
+        bump = stage.bump
+    )]
+    pub stage: Box<Account<'info, Stage>>,
+}
