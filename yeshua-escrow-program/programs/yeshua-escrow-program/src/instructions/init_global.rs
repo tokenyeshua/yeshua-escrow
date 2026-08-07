@@ -93,7 +93,7 @@ pub struct InitGlobal<'info> {
     #[account(
         init,
         payer = admin,
-        space = 8 + GlobalState::LEN,
+        space = 8 + GlobalState::INIT_SPACE,
         seeds = [b"global-state"],
         bump
     )]
@@ -103,7 +103,7 @@ pub struct InitGlobal<'info> {
     #[account(
         init,
         payer = admin,
-        space = 8 + Stage::LEN,
+        space = 8 + Stage::INIT_SPACE,
         seeds = [b"stage".as_ref(), b"seed".as_ref()],
         bump
     )]
@@ -112,7 +112,7 @@ pub struct InitGlobal<'info> {
     #[account(
         init,
         payer = admin,
-        space = 8 + Stage::LEN,
+        space = 8 + Stage::INIT_SPACE,
         seeds = [b"stage".as_ref(), b"private".as_ref()],
         bump
     )]
@@ -121,7 +121,7 @@ pub struct InitGlobal<'info> {
     #[account(
         init,
         payer = admin,
-        space = 8 + Stage::LEN,
+        space = 8 + Stage::INIT_SPACE,
         seeds = [b"stage".as_ref(), b"public".as_ref()],
         bump
     )]
@@ -190,7 +190,7 @@ pub struct InitGlobal<'info> {
     #[account(
         init,
         payer = admin,
-        space = 8 + SolVault::LEN,
+        space = 8 + SolVault::INIT_SPACE,
         seeds = [b"sol-vault", seed_stage.key().as_ref()],
         bump
     )]
@@ -199,7 +199,7 @@ pub struct InitGlobal<'info> {
     #[account(
         init,
         payer = admin,
-        space = 8 + SolVault::LEN,
+        space = 8 + SolVault::INIT_SPACE,
         seeds = [b"sol-vault", private_stage.key().as_ref()],
         bump
     )]
@@ -208,7 +208,7 @@ pub struct InitGlobal<'info> {
     #[account(
         init,
         payer = admin,
-        space = 8 + SolVault::LEN,
+        space = 8 + SolVault::INIT_SPACE,
         seeds = [b"sol-vault", public_stage.key().as_ref()],
         bump
     )]

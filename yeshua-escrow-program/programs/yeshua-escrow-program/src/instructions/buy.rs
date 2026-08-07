@@ -254,7 +254,7 @@ pub struct BuySeedUsdc<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -308,7 +308,7 @@ pub struct BuySeedUsdt<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -363,7 +363,7 @@ pub struct BuyPrivateUsdc<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -418,7 +418,7 @@ pub struct BuyPrivateUsdt<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -473,7 +473,7 @@ pub struct BuyPublicUsdc<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -528,7 +528,7 @@ pub struct BuyPublicUsdt<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -762,7 +762,7 @@ pub struct BuySeedSol<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -805,7 +805,7 @@ pub struct BuyPrivateSol<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -848,7 +848,7 @@ pub struct BuyPublicSol<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]

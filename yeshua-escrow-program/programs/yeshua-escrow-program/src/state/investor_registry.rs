@@ -1,6 +1,7 @@
 use anchor_lang::prelude::*;
 
 #[account]
+#[derive(InitSpace)]
 pub struct InvestorRegistry {
     /// Investor wallet address
     pub investor: Pubkey,
@@ -10,8 +11,4 @@ pub struct InvestorRegistry {
     pub tokens_bought: u64,
     /// PDA bump
     pub bump: u8,
-}
-
-impl InvestorRegistry {
-    pub const LEN: usize = 32 + 32 + 8 + 1;
 }

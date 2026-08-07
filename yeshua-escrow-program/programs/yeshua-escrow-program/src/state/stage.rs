@@ -1,7 +1,9 @@
 use anchor_lang::prelude::*;
 
 #[account]
+#[derive(InitSpace)]
 pub struct Stage {
+    #[max_len(10)]
     /// Stage name (e.g., "seed", "private", "public").
     pub name: String, // 4 bytes prefix + 10 bytes content
 
@@ -23,16 +25,10 @@ pub struct Stage {
     pub sol_vault: Pubkey,
 }
 
-impl Stage {
-    pub const LEN: usize = 4 + 10 + 1 + 1 + 8 + 8 + 8 + 8 + 8 + 1 + 32 + 32 + 32;
-}
-
 #[account]
+#[derive(InitSpace)]
 pub struct SolVault {
     pub stage: Pubkey,
     pub bump: u8,
 }
 
-impl SolVault {
-    pub const LEN: usize = 32 + 1;
-}
