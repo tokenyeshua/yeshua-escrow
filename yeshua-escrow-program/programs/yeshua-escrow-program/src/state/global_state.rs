@@ -1,6 +1,7 @@
 use anchor_lang::prelude::*;
 
 #[account]
+#[derive(InitSpace)]
 pub struct GlobalState {
     pub admin: Pubkey,
     pub yeshua_mint: Pubkey,
@@ -13,8 +14,4 @@ pub struct GlobalState {
     pub private_finished: bool,
     pub public_finished: bool,
     pub bump: u8,
-}
-
-impl GlobalState {
-    pub const LEN: usize = 32 + 32 + 32 + 32 + 32 + 32 + 32 + 1 + 1 + 1 + 1;
 }

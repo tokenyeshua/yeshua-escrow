@@ -8,7 +8,7 @@ async function main() {
   const rpcUrl = "http://127.0.0.1:8899";
   const connection = new anchor.web3.Connection(rpcUrl, "confirmed");
 
-  // Fallback seguro en caso de que no esté configurado un keypair local
+  // Safe fallback in case a local keypair is not configured
   let wallet;
   try {
     wallet = anchor.Wallet.local();
@@ -21,16 +21,16 @@ async function main() {
   });
   anchor.setProvider(provider);
 
-  // Instanciar el programa usando el IDL local
+  // Instantiate program using local IDL
   const idl = require("../target/idl/yeshua_escrow_program.json");
   const program = new Program<YeshuaEscrowProgram>(idl, provider);
 
-  console.log("Conectado a Localnet en:", rpcUrl);
-  console.log("Programa ID:", program.programId.toBase58());
-  console.log("Obteniendo registros de inversores...");
+  console.log("Connected to Localnet at:", rpcUrl);
+  console.log("Program ID:", program.programId.toBase58());
+  console.log("Fetching investor registries...");
 
   try {
-    // Obtener todas las etapas para mapear los PDAs a sus nombres
+    // Fetch all stages to map PDAs to their names
     const stages = await program.account.stage.all();
     const stageMap = new Map<string, string>();
     for (const stage of stages) {
@@ -44,7 +44,7 @@ async function main() {
     const registries = await program.account.investorRegistry.all();
     if (registries.length === 0) {
       console.log(
-        "No se encontraron registros de InvestorRegistry en localnet."
+        "No InvestorRegistry records found in localnet."
       );
       return;
     }
@@ -63,14 +63,14 @@ async function main() {
     });
 
     console.log(
-      `\n=================== REGISTROS DE INVERSORES (${mappedList.length}) ===================`
+      `\n=================== INVESTOR REGISTRIES (${mappedList.length}) ===================`
     );
     console.table(mappedList);
     console.log(
       "=======================================================================\n"
     );
 
-    // Agrupar registros por etapa
+    // Group registries by stage
     const registriesByStage = new Map<
       string,
       Array<{ wallet: string; tokens_raw: string }>
@@ -85,7 +85,7 @@ async function main() {
       });
     }
 
-    // Generar archivos CSV para cada etapa dentro de scripts/csv/
+    // Generate CSV files for each stage inside scripts/csv/
     const outputDir = path.join(__dirname, "csv");
     if (!fs.existsSync(outputDir)) {
       fs.mkdirSync(outputDir, { recursive: true });
@@ -103,11 +103,11 @@ async function main() {
       const filePath = path.join(outputDir, fileName);
       fs.writeFileSync(filePath, fileContent, "utf8");
       console.log(
-        `Creado archivo CSV: scripts/csv/${fileName} con ${items.length} registros.`
+        `Created CSV file: scripts/csv/${fileName} with ${items.length} records.`
       );
     }
   } catch (error) {
-    console.error("Error al obtener los registros:", error);
+    console.error("Error fetching registries:", error);
   }
 }
 

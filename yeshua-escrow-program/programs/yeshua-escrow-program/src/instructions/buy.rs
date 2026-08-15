@@ -7,8 +7,9 @@ use crate::state::*;
 
 pub const FEED_ID: &str = "0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d";
 pub const MAXIMUM_AGE: u64 = 60; // 1 minute
+pub const MAX_CONF_BPS: u128 = 300; // 3% maximum confidence interval width
 
-/// Comprar tokens en la etapa Seed con USDC
+/// Buy tokens in the Seed stage with USDC
 pub fn buy_seed_usdc(ctx: Context<BuySeedUsdc>, tokens_to_buy: u64) -> Result<()> {
     purchase_tokens(
         &ctx.accounts.investor,
@@ -23,12 +24,12 @@ pub fn buy_seed_usdc(ctx: Context<BuySeedUsdc>, tokens_to_buy: u64) -> Result<()
 
     if ctx.accounts.stage.finished {
         ctx.accounts.global_state.seed_finished = true;
-        msg!("Etapa Seed finalizada!");
+        msg!("Seed stage finished!");
     }
     Ok(())
 }
 
-/// Comprar tokens en la etapa Seed con USDT
+/// Buy tokens in the Seed stage with USDT
 pub fn buy_seed_usdt(ctx: Context<BuySeedUsdt>, tokens_to_buy: u64) -> Result<()> {
     purchase_tokens(
         &ctx.accounts.investor,
@@ -43,12 +44,12 @@ pub fn buy_seed_usdt(ctx: Context<BuySeedUsdt>, tokens_to_buy: u64) -> Result<()
 
     if ctx.accounts.stage.finished {
         ctx.accounts.global_state.seed_finished = true;
-        msg!("Etapa Seed finalizada!");
+        msg!("Seed stage finished!");
     }
     Ok(())
 }
 
-/// Comprar tokens en la etapa Private con USDC
+/// Buy tokens in the Private stage with USDC
 pub fn buy_private_usdc(ctx: Context<BuyPrivateUsdc>, tokens_to_buy: u64) -> Result<()> {
     purchase_tokens(
         &ctx.accounts.investor,
@@ -63,12 +64,12 @@ pub fn buy_private_usdc(ctx: Context<BuyPrivateUsdc>, tokens_to_buy: u64) -> Res
 
     if ctx.accounts.stage.finished {
         ctx.accounts.global_state.private_finished = true;
-        msg!("Etapa Private finalizada!");
+        msg!("Private stage finished!");
     }
     Ok(())
 }
 
-/// Comprar tokens en la etapa Private con USDT
+/// Buy tokens in the Private stage with USDT
 pub fn buy_private_usdt(ctx: Context<BuyPrivateUsdt>, tokens_to_buy: u64) -> Result<()> {
     purchase_tokens(
         &ctx.accounts.investor,
@@ -83,12 +84,12 @@ pub fn buy_private_usdt(ctx: Context<BuyPrivateUsdt>, tokens_to_buy: u64) -> Res
 
     if ctx.accounts.stage.finished {
         ctx.accounts.global_state.private_finished = true;
-        msg!("Etapa Private finalizada!");
+        msg!("Private stage finished!");
     }
     Ok(())
 }
 
-/// Comprar tokens en la etapa Public con USDC
+/// Buy tokens in the Public stage with USDC
 pub fn buy_public_usdc(ctx: Context<BuyPublicUsdc>, tokens_to_buy: u64) -> Result<()> {
     purchase_tokens(
         &ctx.accounts.investor,
@@ -103,12 +104,12 @@ pub fn buy_public_usdc(ctx: Context<BuyPublicUsdc>, tokens_to_buy: u64) -> Resul
 
     if ctx.accounts.stage.finished {
         ctx.accounts.global_state.public_finished = true;
-        msg!("Etapa Public finalizada!");
+        msg!("Public stage finished!");
     }
     Ok(())
 }
 
-/// Comprar tokens en la etapa Public con USDT
+/// Buy tokens in the Public stage with USDT
 pub fn buy_public_usdt(ctx: Context<BuyPublicUsdt>, tokens_to_buy: u64) -> Result<()> {
     purchase_tokens(
         &ctx.accounts.investor,
@@ -123,12 +124,12 @@ pub fn buy_public_usdt(ctx: Context<BuyPublicUsdt>, tokens_to_buy: u64) -> Resul
 
     if ctx.accounts.stage.finished {
         ctx.accounts.global_state.public_finished = true;
-        msg!("Etapa Public finalizada!");
+        msg!("Public stage finished!");
     }
     Ok(())
 }
 
-/// Helper para procesar la lógica común de compra de tokens
+/// Helper to process common token purchase logic
 fn purchase_tokens<'info>(
     investor: &Signer<'info>,
     stage: &mut Account<'info, Stage>,
@@ -139,11 +140,11 @@ fn purchase_tokens<'info>(
     token_program: &Program<'info, Token>,
     tokens_to_buy: u64,
 ) -> Result<()> {
-    // 1. Validar que la etapa esté activa y no finalizada
+    // 1. Validate that stage is active and not finished
     require!(stage.active, ErrorCode::StageNotActive);
     require!(!stage.finished, ErrorCode::StageAlreadyFinished);
 
-    // 2. Validar asignación de tokens restante
+    // 2. Validate remaining allocated tokens
     let remaining_tokens = stage
         .allocated_tokens
         .checked_sub(stage.tokens_sold)
@@ -157,15 +158,14 @@ fn purchase_tokens<'info>(
         ErrorCode::InsufficientAllocatedTokens
     );
 
-    // 3. Calcular cantidad de USDC/USDT a pagar (con checked_math)
-    // amount_payment = (actual_tokens_to_buy * stage.price_usd) / 10^9
-    let amount_payment = actual_tokens_to_buy
-        .checked_mul(stage.price_usd)
+    // 3. Calculate amount of USDC/USDT to pay (with checked_math)
+    let amount_payment = (actual_tokens_to_buy as u128)
+        .checked_mul(stage.price_usd as u128)
         .ok_or(ErrorCode::MathOverflow)?
         .checked_div(1_000_000_000)
-        .ok_or(ErrorCode::MathOverflow)?;
+        .ok_or(ErrorCode::MathOverflow)? as u64;
 
-    // 4. Validar límites de compra mínima y máxima
+    // 4. Validate minimum and maximum buy limits
     require!(
         amount_payment >= stage.minimum_buy_usd,
         ErrorCode::BuyAmountTooLow
@@ -175,7 +175,7 @@ fn purchase_tokens<'info>(
         ErrorCode::BuyAmountTooHigh
     );
 
-    // 5. Transferir USDC/USDT a la bóveda de la etapa
+    // 5. Transfer USDC/USDT to stage vault
     let cpi_accounts = Transfer {
         from: investor_ata.to_account_info(),
         to: stage_vault.to_account_info(),
@@ -185,18 +185,30 @@ fn purchase_tokens<'info>(
     let cpi_ctx = CpiContext::new(cpi_program, cpi_accounts);
     anchor_spl::token::transfer(cpi_ctx, amount_payment)?;
 
-    // 6. Incrementar tokens vendidos
+    // 6. Increment tokens sold
     stage.tokens_sold = stage
         .tokens_sold
         .checked_add(actual_tokens_to_buy)
         .ok_or(ErrorCode::MathOverflow)?;
 
-    // 7. Si se agotan los tokens, marcar la etapa como finalizada
-    if stage.tokens_sold >= stage.allocated_tokens {
+    // 7. If tokens are sold out or remaining allocation is economically unbuyable, mark stage as finished
+    let remaining_tokens = stage
+        .allocated_tokens
+        .checked_sub(stage.tokens_sold)
+        .unwrap_or(0);
+
+    let remaining_usd = (remaining_tokens as u128)
+        .checked_mul(stage.price_usd as u128)
+        .ok_or(ErrorCode::MathOverflow)?
+        .checked_div(1_000_000_000)
+        .ok_or(ErrorCode::MathOverflow)? as u64;
+
+    if remaining_tokens == 0 || remaining_usd < stage.minimum_buy_usd {
         stage.finished = true;
+        stage.active = false;
     }
 
-    // 8. Actualizar/Inicializar el registro del inversor
+    // 8. Update/Initialize investor registry
     investor_registry.investor = investor.key();
     investor_registry.stage = stage.key();
     investor_registry.bump = investor_registry_bump;
@@ -206,7 +218,7 @@ fn purchase_tokens<'info>(
         .ok_or(ErrorCode::MathOverflow)?;
 
     msg!(
-        "Compra de tokens exitosa! Comprado: {} YESHUA. Total acumulado para inversor: {} YESHUA. USDC/USDT pagados: {}",
+        "Token purchase successful! Bought: {} YESHUA. Total accumulated for investor: {} YESHUA. USDC/USDT paid: {}",
         actual_tokens_to_buy,
         investor_registry.tokens_bought,
         amount_payment
@@ -253,7 +265,7 @@ pub struct BuySeedUsdc<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -307,7 +319,7 @@ pub struct BuySeedUsdt<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -362,7 +374,7 @@ pub struct BuyPrivateUsdc<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -417,7 +429,7 @@ pub struct BuyPrivateUsdt<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -472,7 +484,7 @@ pub struct BuyPublicUsdc<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -527,7 +539,7 @@ pub struct BuyPublicUsdt<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -542,7 +554,7 @@ pub struct BuyPublicUsdt<'info> {
     pub system_program: Program<'info, System>,
 }
 
-/// Comprar tokens en la etapa Seed con SOL
+/// Buy tokens in the Seed stage with SOL
 pub fn buy_seed_sol(ctx: Context<BuySeedSol>, tokens_to_buy: u64) -> Result<()> {
     purchase_tokens_sol(
         &ctx.accounts.investor,
@@ -557,12 +569,12 @@ pub fn buy_seed_sol(ctx: Context<BuySeedSol>, tokens_to_buy: u64) -> Result<()> 
 
     if ctx.accounts.stage.finished {
         ctx.accounts.global_state.seed_finished = true;
-        msg!("Etapa Seed finalizada!");
+        msg!("Seed stage finished!");
     }
     Ok(())
 }
 
-/// Comprar tokens en la etapa Private con SOL
+/// Buy tokens in the Private stage with SOL
 pub fn buy_private_sol(ctx: Context<BuyPrivateSol>, tokens_to_buy: u64) -> Result<()> {
     purchase_tokens_sol(
         &ctx.accounts.investor,
@@ -577,12 +589,12 @@ pub fn buy_private_sol(ctx: Context<BuyPrivateSol>, tokens_to_buy: u64) -> Resul
 
     if ctx.accounts.stage.finished {
         ctx.accounts.global_state.private_finished = true;
-        msg!("Etapa Private finalizada!");
+        msg!("Private stage finished!");
     }
     Ok(())
 }
 
-/// Comprar tokens en la etapa Public con SOL
+/// Buy tokens in the Public stage with SOL
 pub fn buy_public_sol(ctx: Context<BuyPublicSol>, tokens_to_buy: u64) -> Result<()> {
     purchase_tokens_sol(
         &ctx.accounts.investor,
@@ -597,71 +609,12 @@ pub fn buy_public_sol(ctx: Context<BuyPublicSol>, tokens_to_buy: u64) -> Result<
 
     if ctx.accounts.stage.finished {
         ctx.accounts.global_state.public_finished = true;
-        msg!("Etapa Public finalizada!");
+        msg!("Public stage finished!");
     }
     Ok(())
 }
 
-/// Helper para calcular el valor de SOL en USD con 6 decimales utilizando Pyth Price Feed
-pub fn get_sol_value_in_usd(amount_lamports: u64, price: i64, exponent: i32) -> Result<u64> {
-    require!(price > 0, ErrorCode::MathOverflow);
-    let price_u128 = price as u128;
-    let amount_lamports_u128 = amount_lamports as u128;
-
-    let power = 3_i32.checked_sub(exponent).ok_or(ErrorCode::MathOverflow)?;
-    require!(power >= 0, ErrorCode::MathOverflow);
-
-    let divisor = 10_u128
-        .checked_pow(power as u32)
-        .ok_or(ErrorCode::MathOverflow)?;
-
-    let usd_value_u128 = amount_lamports_u128
-        .checked_mul(price_u128)
-        .ok_or(ErrorCode::MathOverflow)?
-        .checked_div(divisor)
-        .ok_or(ErrorCode::MathOverflow)?;
-
-    let usd_value = u64::try_from(usd_value_u128).map_err(|_| ErrorCode::MathOverflow)?;
-
-    let sol_price_usd_6_dec_u128 = if exponent < 0 {
-        let decimals = exponent.unsigned_abs();
-        if decimals > 6 {
-            let divisor_pow = decimals.checked_sub(6).ok_or(ErrorCode::MathOverflow)?;
-            let price_divisor = 10_u128
-                .checked_pow(divisor_pow)
-                .ok_or(ErrorCode::MathOverflow)?;
-            price_u128
-                .checked_div(price_divisor)
-                .ok_or(ErrorCode::MathOverflow)?
-        } else if decimals < 6 {
-            let multiplier_pow = 6_u32.checked_sub(decimals).ok_or(ErrorCode::MathOverflow)?;
-            let price_multiplier = 10_u128
-                .checked_pow(multiplier_pow)
-                .ok_or(ErrorCode::MathOverflow)?;
-            price_u128
-                .checked_mul(price_multiplier)
-                .ok_or(ErrorCode::MathOverflow)?
-        } else {
-            price_u128
-        }
-    } else {
-        let multiplier_pow = 6_i32.checked_add(exponent).ok_or(ErrorCode::MathOverflow)?;
-        let price_multiplier = 10_u128
-            .checked_pow(multiplier_pow as u32)
-            .ok_or(ErrorCode::MathOverflow)?;
-        price_u128
-            .checked_mul(price_multiplier)
-            .ok_or(ErrorCode::MathOverflow)?
-    };
-    let sol_price_usd_6_dec =
-        u64::try_from(sol_price_usd_6_dec_u128).map_err(|_| ErrorCode::MathOverflow)?;
-
-    msg!("SOL/USD Price (6 decimals): {}", sol_price_usd_6_dec);
-    msg!("Total USD Value (6 decimals): {}", usd_value);
-    Ok(usd_value)
-}
-
-/// Helper para calcular la cantidad de lamports necesaria a partir de un valor en USD con 6 decimales utilizando Pyth Price Feed
+/// Helper to calculate required lamports from a USD value with 6 decimals using Pyth Price Feed
 pub fn get_lamports_from_usd_value(usd_value: u64, price: i64, exponent: i32) -> Result<u64> {
     require!(price > 0, ErrorCode::MathOverflow);
     let price_u128 = price as u128;
@@ -685,7 +638,7 @@ pub fn get_lamports_from_usd_value(usd_value: u64, price: i64, exponent: i32) ->
     Ok(amount_lamports)
 }
 
-/// Helper para procesar la lógica común de compra de tokens con SOL
+/// Helper to process common token purchase logic with SOL
 fn purchase_tokens_sol<'info>(
     investor: &Signer<'info>,
     stage: &mut Account<'info, Stage>,
@@ -696,11 +649,11 @@ fn purchase_tokens_sol<'info>(
     system_program: &Program<'info, System>,
     tokens_to_buy: u64,
 ) -> Result<()> {
-    // 1. Validar que la etapa esté activa y no finalizada
+    // 1. Validate that stage is active and not finished
     require!(stage.active, ErrorCode::StageNotActive);
     require!(!stage.finished, ErrorCode::StageAlreadyFinished);
 
-    // 2. Validar asignación de tokens restante y ajustar si es necesario
+    // 2. Validate remaining allocated tokens and cap if necessary
     let remaining_tokens = stage
         .allocated_tokens
         .checked_sub(stage.tokens_sold)
@@ -713,23 +666,31 @@ fn purchase_tokens_sol<'info>(
 
     require!(actual_tokens_to_buy > 0, ErrorCode::BuyAmountTooLow);
 
-    // 3. Calcular cantidad de USD a pagar (con checked_math)
-    // amount_payment_usd = (actual_tokens_to_buy * stage.price_usd) / 10^9
-    let amount_payment_usd = actual_tokens_to_buy
-        .checked_mul(stage.price_usd)
+    // 3. Calculate USD amount to pay (with checked_math)
+    let amount_payment_usd = (actual_tokens_to_buy as u128)
+        .checked_mul(stage.price_usd as u128)
         .ok_or(ErrorCode::MathOverflow)?
         .checked_div(1_000_000_000)
-        .ok_or(ErrorCode::MathOverflow)?;
+        .ok_or(ErrorCode::MathOverflow)? as u64;
 
-    // 4. Obtener el precio de SOL/USD desde Pyth Network
+    // 4. Fetch SOL/USD price from Pyth Network
     let feed_id = get_feed_id_from_hex(FEED_ID)?;
     let price = price_update.get_price_no_older_than(&Clock::get()?, MAXIMUM_AGE, &feed_id)?;
 
-    // 5. Convertir amount_payment_usd a lamports
+    require!(price.price > 0, ErrorCode::MathOverflow);
+
+    let conf_bps = (price.conf as u128)
+        .checked_mul(10_000)
+        .ok_or(ErrorCode::MathOverflow)?
+        .checked_div(price.price.unsigned_abs() as u128)
+        .ok_or(ErrorCode::MathOverflow)?;
+    require!(conf_bps <= MAX_CONF_BPS, ErrorCode::OracleConfidenceTooWide);
+
+    // 5. Convert amount_payment_usd to lamports
     let amount_lamports =
         get_lamports_from_usd_value(amount_payment_usd, price.price, price.exponent)?;
 
-    // 6. Validar límites de compra mínima y máxima
+    // 6. Validate minimum and maximum buy limits
     require!(
         amount_payment_usd >= stage.minimum_buy_usd,
         ErrorCode::BuyAmountTooLow
@@ -739,7 +700,7 @@ fn purchase_tokens_sol<'info>(
         ErrorCode::BuyAmountTooHigh
     );
 
-    // 7. Transferir SOL del inversor a la cuenta sol_vault
+    // 7. Transfer SOL from investor to sol_vault account
     let cpi_context = CpiContext::new(
         system_program.to_account_info(),
         anchor_lang::system_program::Transfer {
@@ -749,18 +710,30 @@ fn purchase_tokens_sol<'info>(
     );
     anchor_lang::system_program::transfer(cpi_context, amount_lamports)?;
 
-    // 8. Incrementar tokens vendidos
+    // 8. Increment tokens sold
     stage.tokens_sold = stage
         .tokens_sold
         .checked_add(actual_tokens_to_buy)
         .ok_or(ErrorCode::MathOverflow)?;
 
-    // 9. Si se agotan los tokens, marcar la etapa como finalizada
-    if stage.tokens_sold >= stage.allocated_tokens {
+    // 9. If tokens are sold out or remaining allocation is economically unbuyable, mark stage as finished
+    let remaining_tokens = stage
+        .allocated_tokens
+        .checked_sub(stage.tokens_sold)
+        .unwrap_or(0);
+
+    let remaining_usd = (remaining_tokens as u128)
+        .checked_mul(stage.price_usd as u128)
+        .ok_or(ErrorCode::MathOverflow)?
+        .checked_div(1_000_000_000)
+        .ok_or(ErrorCode::MathOverflow)? as u64;
+
+    if remaining_tokens == 0 || remaining_usd < stage.minimum_buy_usd {
         stage.finished = true;
+        stage.active = false;
     }
 
-    // 10. Actualizar/Inicializar el registro del inversor
+    // 10. Update/Initialize investor registry
     investor_registry.investor = investor.key();
     investor_registry.stage = stage.key();
     investor_registry.bump = investor_registry_bump;
@@ -770,7 +743,7 @@ fn purchase_tokens_sol<'info>(
         .ok_or(ErrorCode::MathOverflow)?;
 
     msg!(
-        "Compra de tokens con SOL exitosa! Comprado: {} YESHUA. Total acumulado para inversor: {} YESHUA. USD pagados: {}, Lamports pagados: {}",
+        "Token purchase with SOL successful! Bought: {} YESHUA. Total accumulated for investor: {} YESHUA. USD paid: {}, Lamports paid: {}",
         actual_tokens_to_buy,
         investor_registry.tokens_bought,
         amount_payment_usd,
@@ -811,7 +784,7 @@ pub struct BuySeedSol<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -854,7 +827,7 @@ pub struct BuyPrivateSol<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
@@ -897,7 +870,7 @@ pub struct BuyPublicSol<'info> {
     #[account(
         init_if_needed,
         payer = investor,
-        space = 8 + InvestorRegistry::LEN,
+        space = 8 + InvestorRegistry::INIT_SPACE,
         seeds = [b"investor-registry", stage.key().as_ref(), investor.key().as_ref()],
         bump
     )]
